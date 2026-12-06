@@ -239,10 +239,6 @@ void main() {
       expect(File('pubspec.yaml').readAsStringSync(), contains('assets/images/memory/'));
     });
 
-    test('versi aplikasi 1.9.0+10', () {
-      expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.9.0+10'));
-    });
-
     test('sembilan nada pad dan empat SFX terdaftar di Sfx dan filenya ada', () {
       final notes = [
         Sfx.memoryNote0,

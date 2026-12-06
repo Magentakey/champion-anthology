@@ -469,6 +469,9 @@ RHEA = dict(hair='spiky', hair_pal=pal((214, 52, 120)), spikes=6, peak=1.45, ban
 MIRA = dict(hat='tophat', hat_pal=pal((96, 52, 150)), hat_band=GOLD, hair='flat', hair_pal=pal((70, 40, 100)),
             top=CREAM, vest=pal((96, 52, 150)), neck=pal((48, 196, 176)), neck_kind='bow', bottom=pal((70, 40, 110)),
             long_pants=True, shoe=GOLD, face='calm', pose='stand', glasses=True)
+DASH = dict(hair='spiky', hair_pal=pal((236, 124, 40)), spikes=5, peak=1.3, band=WHITE, top=pal((40, 170, 170)),
+            stripe=WHITE, bottom=pal((30, 50, 110)), long_pants=False, shoe=pal((240, 90, 40)), face='hype',
+            pose='fight', arm_thick=True)
 BIMA = dict(hat='robin', hat_pal=pal((76, 160, 90)), top=pal((76, 160, 90)), bottom=KHAKI, shoe=BROWN,
             belt=BROWNH, face='fighter', pose='stand', skin=pal((226, 178, 128)))
 

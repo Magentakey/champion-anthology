@@ -224,3 +224,17 @@ Semua angka ada di `lib/levels/memory/memory_config.dart`:
 Cara kerja: `MemoryRound` adalah mesin tahap murni (banner, tonton, ketuk, ronde selesai, ulang, hasil, jeda antar step) yang melapor ke `LevelSession` tepat sekali per step. Satu ketukan diproses per frame. Jika level terasa terlalu sulit atau mudah, ubah `memoryLives[2]` atau `memoryRounds[2]` lebih dulu; tes simulasi menunjukkan dampaknya pada peluang lulus.
 
 Aset dibuat oleh `tools/art/pixel_memory.py` (panggung, 9 pad, ikon nyawa), boss oleh `pixel_bosses.py`, dan nada serta efek suara oleh `tools/audio/generate_memory_audio.py` (numpy).
+
+## Mengatur Level 9 (runner)
+
+Semua angka ada di `lib/levels/runner/runner_config.dart`:
+
+- Tabel per step: `runnerLanes` (3, 4, 5), `runnerRows` (30, 40, 50), `runnerSpeedStart` (8, 10, 12), `runnerSpeedEnd` (10, 13, 16), `runnerMinGapMs` (1000, 900, 800), `runnerLives` (3, 3, 2), `runnerMaxShift` (1, 1, 2), dan bobot jenis rintangan `runnerKindWeights` (jumlah tiap step 100).
+- `RunnerTuning`: durasi lompat/merunduk (550 ms), penyangga masukan (150 ms), kebal setelah tabrakan (1200 ms), jeda awal, jarak Peti beruntun (600 ms), ambang geser (24 dp), dan semua jeda tampilan.
+- Aturan lintasan ada di `RunnerTrack` (`runner_track.dart`): selalu ada jalur lolos, terjangkau dari baris sebelumnya, tidak ada tiga pola sama berturut-turut. `RunnerTrack.violations` mendeteksi pelanggaran dan dipakai tes. `Random` disuntikkan sehingga tes bisa memakai lintasan tetap.
+- Tata letak, jalur, dan skala kecepatan: `RunnerLayout` di `runner_stage.dart` (jalur minimal 56 dp pada layar 360 dp).
+- Kalimat Dash di `runner_dialog.dart`; font piksel hanya punya huruf besar, angka, dan tanda baca dasar, dan tes memeriksa karakternya.
+
+Cara kerja: `RunnerRun` adalah mesin tahap murni (banner, hitung mundur, lari, lanjut, hasil, jeda antar step) dengan langkah simulasi tetap 8 ms yang melapor ke `LevelSession` tepat sekali per step. Jika level terasa terlalu sulit atau mudah, ubah `runnerLives[2]`, `runnerSpeedEnd[2]`, atau `runnerMinGapMs[2]` lebih dulu; `runner_simulation_test.dart` menunjukkan dampaknya pada peluang lulus.
+
+Aset dibuat oleh `tools/art/pixel_runner.py` (panggung, ubin, pelari, rintangan, finis, ikon nyawa), boss oleh `pixel_bosses.py`, dan musik serta efek suara oleh `tools/audio/generate_runner_audio.py` (numpy).

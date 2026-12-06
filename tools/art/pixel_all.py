@@ -13,12 +13,13 @@ import pixel_gambler
 import pixel_icon
 import pixel_memory
 import pixel_rhythm
+import pixel_runner
 import pixel_scenes
 
 
 def main():
     pixel_font.build(pixel_font.ROOT / 'assets/fonts/PixelChampion.ttf')
-    for mod in (pixel_export, pixel_bosses, pixel_cooking, pixel_icon, pixel_fighters, pixel_arena, pixel_archery, pixel_gambler, pixel_rhythm, pixel_memory):
+    for mod in (pixel_export, pixel_bosses, pixel_cooking, pixel_icon, pixel_fighters, pixel_arena, pixel_archery, pixel_gambler, pixel_rhythm, pixel_memory, pixel_runner):
         mod.main()
     print('semua aset piksel selesai')
 

@@ -14,6 +14,8 @@ import 'memory/memory_dialog.dart';
 import 'memory/memory_game.dart';
 import 'rhythm/rhythm_dialog.dart';
 import 'rhythm/rhythm_game.dart';
+import 'runner/runner_dialog.dart';
+import 'runner/runner_game.dart';
 
 /// Menambah level baru = tambah satu entry di sini + satu folder di lib/levels/.
 const levelRegistry = <LevelDefinition>[
@@ -87,6 +89,15 @@ const levelRegistry = <LevelDefinition>[
     tip: MemoryDialog.tip,
     bossImage: 'assets/images/memory/boss_idle.png',
     createGame: createMemoryGame,
+  ),
+  LevelDefinition(
+    id: 'runner',
+    number: 9,
+    bossName: 'Dash the Sprinter',
+    introDialog: RunnerDialog.intro,
+    tip: RunnerDialog.tip,
+    bossImage: 'assets/images/runner/boss_idle.png',
+    createGame: createRunnerGame,
   ),
 ];
 

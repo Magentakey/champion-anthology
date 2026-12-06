@@ -209,6 +209,8 @@ python tools/art/pixel_rhythm.py      # Level 7: panggung, not, pad, garis ketuk
 python tools/audio/generate_rhythm_audio.py    # Level 7: tiga lagu dan efek suara (butuh numpy)
 python tools/art/pixel_memory.py      # Level 8: panggung, 9 pad, ikon nyawa -> assets/images/memory/
 python tools/audio/generate_memory_audio.py    # Level 8: 9 nada pad dan 4 efek suara (butuh numpy)
+python tools/art/pixel_runner.py      # Level 9: panggung, ubin, pelari, rintangan, finis, ikon nyawa -> assets/images/runner/
+python tools/audio/generate_runner_audio.py    # Level 9: musik latar dan 8 efek suara (butuh numpy)
 python tools/art/fight_poses.py       # data pose -> lib/levels/fight/pose_library.dart (lalu jalankan pixel_fighters.py)
 python tools/art/pixel_preview.py     # pratinjau pemain 32/48 px (eksperimen awal)
 ```
@@ -265,7 +267,8 @@ supaya aturan di atas otomatis terpenuhi dan mudah diubah serempak.
 | Level 5 (Bima): boss 4 ekspresi, latar lapangan, papan sasaran piksel, bidikan, HUD, efek suara | **Terpasang di game** |
 | Level 6 (Mr. Lexi): boss 4 ekspresi, latar stan pasar malam, kartu, koin, cangkir, bola, chip, HUD, efek suara | **Terpasang di game** |
 | Level 7 (Rhea): boss 4 ekspresi, panggung, not, pad dua bingkai, garis ketuk, HUD, lagu, efek suara | Terpasang di game (v1.8.0) |
-| Level 8 (Mira): boss 4 ekspresi, panggung, 9 pad dua bingkai, ikon nyawa, HUD, nada dan efek suara | **Terpasang di game (belum dirilis)** |
+| Level 8 (Mira): boss 4 ekspresi, panggung, 9 pad dua bingkai, ikon nyawa, HUD, nada dan efek suara | **Terpasang di game** |
+| Level 9 (Dash): boss 4 ekspresi, panggung, ubin, pelari, rintangan, finis, ikon nyawa, HUD, musik dan efek suara | **Terpasang di game (belum dirilis)** |
 | Level 1 (Rock): sprite pemain dan Rock per pose, arena, obor, percikan, pisau, bar HP, tombol kontrol, potret | **Terpasang di game** |
 | Ikon aplikasi (wajah pemain + sinar matahari; latar adaptif `#FFAA38`) | **Terpasang (aset)** |
 
@@ -331,3 +334,13 @@ Menambah pose: edit `FIGHT_POSES` di `fight_poses.py`, jalankan `fight_poses.py`
 - **Nyawa:** `heart_on.png` dan `heart_off.png` 24x24.
 - **Boss:** Mira bertopi tinggi ungu dengan pita emas, rambut ungu, kacamata, rompi ungu, dasi kupu-kupu hijau kebiruan, memegang buku catatan besar; spesifikasi `MIRA` di `pixel_kit.py`, empat ekspresi (`boss_idle`, `boss_shock`, `boss_laugh`, `boss_defeat`).
 - **HUD:** bilah atas "Ronde n/3", label "Ingat r/R" dan penghitung ketukan, gelembung Mira, banner "INGAT", judul fase (PERHATIKAN, GILIRANMU, BENAR!, SALAH!, WAKTU HABIS), bilah waktu berblok, baris nyawa, dan pad.
+
+## 20. Level 9 (runner)
+
+- **Panggung:** `stage.png` 720x1278 (kisi 240x426 x3): langit senja dengan siluet kota, tribun penonton, dan lapangan hijau dengan pagar putih; lintasan digambar Flame di atasnya. Letak zona, jalur, dan pemain ada di `RunnerLayout` (`runner_stage.dart`).
+- **Lintasan:** `track_tile.png` 60x60 (ubin yang bergulir), `finish.png` 720x36 (garis finis kotak-kotak).
+- **Pelari:** `player_run.png` 240x60 (empat bingkai 60x60), `player_jump.png`, `player_slide.png`, `player_hit.png` masing-masing 60x60.
+- **Rintangan:** `obstacle_fence.png` dan `obstacle_bar.png` 60x36, `obstacle_crate.png` 60x60. Bentuk berbeda (pagar rendah, palang tinggi, peti kayu) sehingga bisa dibedakan tanpa bergantung pada warna.
+- **Nyawa:** `heart_on.png` dan `heart_off.png` 24x24.
+- **Boss:** Dash berambut jingga runcing dengan ikat kepala putih, jaket hijau kebiruan, celana pendek biru tua, dan sepatu jingga; spesifikasi `DASH` di `pixel_kit.py`, empat ekspresi (`boss_idle`, `boss_shock`, `boss_laugh`, `boss_defeat`).
+- **HUD:** bilah atas "Ronde n/3", gelembung Dash, baris nyawa dan bar "Finis", banner "LARI" dengan petunjuk geser (hanya Step 1), hitung mundur 3-2-1 dan "LARI!", serta hasil LULUS/GAGAL.

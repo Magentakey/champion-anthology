@@ -124,6 +124,21 @@ void main() {
     expect(notifier.isUnlocked(levelById('memory')!), isFalse);
   });
 
+  test('Dash (level 9) terbuka setelah Mira punya bintang', () async {
+    final (container, _) = await makeContainer({'stars_memory': 1});
+    final notifier = container.read(progressProvider.notifier);
+
+    expect(notifier.isUnlocked(levelById('runner')!), isTrue);
+    expect(levelById('runner')!.number, 9);
+  });
+
+  test('Dash terkunci selama Mira belum punya bintang', () async {
+    final (container, _) = await makeContainer({'stars_rhythm': 3});
+    final notifier = container.read(progressProvider.notifier);
+
+    expect(notifier.isUnlocked(levelById('runner')!), isFalse);
+  });
+
   test('level yang sudah punya bintang tetap terbuka walau level sebelumnya belum', () async {
     final (container, _) = await makeContainer({'stars_genius': 2});
     final notifier = container.read(progressProvider.notifier);

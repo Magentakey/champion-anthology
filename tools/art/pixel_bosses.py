@@ -1,7 +1,7 @@
-"""Gambar boss bergaya piksel: Bob, Asep, Chef, Bima, Lexi, Rhea, Mira (4 ekspresi, 512x512, latar transparan).
+"""Gambar boss bergaya piksel: Bob, Asep, Chef, Bima, Lexi, Rhea, Mira, Dash (4 ekspresi, 512x512, latar transparan).
 
     python tools/art/pixel_bosses.py
-Menimpa assets/images/{genius,maze,cooking,archery,gambler,rhythm,memory}/boss_{idle,shock,laugh,defeat}.png.
+Menimpa assets/images/{genius,maze,cooking,archery,gambler,rhythm,memory,runner}/boss_{idle,shock,laugh,defeat}.png.
 Sprite 48 px diperbesar 8x (kelipatan bulat) dan berdiri di dasar kanvas, titik tumpu di tengah.
 """
 import sys
@@ -25,6 +25,7 @@ BOSSES = {
     'gambler': k.LEXI,
     'rhythm': k.RHEA,
     'memory': k.MIRA,
+    'runner': k.DASH,
 }
 
 

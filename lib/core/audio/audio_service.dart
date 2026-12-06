@@ -65,7 +65,17 @@ enum Sfx {
   memoryWrong('memory_wrong.wav'),
   memoryClear('memory_clear.wav'),
   memoryWin('memory_win.wav'),
-  memoryLose('memory_lose.wav');
+  memoryLose('memory_lose.wav'),
+
+  // Level Runner (dibuat oleh tools/audio/generate_runner_audio.py)
+  runnerJump('runner_jump.wav'),
+  runnerSlide('runner_slide.wav'),
+  runnerLane('runner_lane.wav'),
+  runnerHit('runner_hit.wav'),
+  runnerCount('runner_count.wav'),
+  runnerClear('runner_clear.wav'),
+  runnerWin('runner_win.wav'),
+  runnerLose('runner_lose.wav');
 
   const Sfx(this.file);
   final String file;
@@ -81,6 +91,9 @@ class AudioService {
 
   /// Musik latar Level Fight (berulang).
   static const fightBgm = 'fight_bgm.wav';
+
+  /// Musik latar Level Runner (berulang mulus; panjang pas kelipatan bar).
+  static const runnerBgm = 'runner_bgm.wav';
 
   final ValueNotifier<bool> muted = ValueNotifier(false);
   final Map<Sfx, Future<void> Function()> _starters = {};

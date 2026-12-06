@@ -26,6 +26,19 @@ void main() {
     }
   });
 
+  test('delapan SFX dan BGM Level 9 ada di assets/audio', () {
+    final runner = Sfx.values.where((s) => s.name.startsWith('runner')).toList();
+    expect(runner, hasLength(8));
+    for (final sfx in runner) {
+      final file = File('assets/audio/${sfx.file}');
+      expect(file.existsSync(), isTrue, reason: 'hilang: ${sfx.file}');
+      expect(file.lengthSync(), greaterThan(1000), reason: 'terlalu kecil: ${sfx.file}');
+    }
+    final bgm = File('assets/audio/${AudioService.runnerBgm}');
+    expect(bgm.existsSync(), isTrue);
+    expect(bgm.lengthSync(), greaterThan(100000));
+  });
+
   test('tiga lagu Level 7 ada di assets/audio dan berukuran wajar', () {
     for (final name in rhythmSongFiles) {
       final file = File('assets/audio/$name');
