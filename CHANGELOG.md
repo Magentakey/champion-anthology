@@ -2,6 +2,28 @@
 
 Format versi mengikuti `pubspec.yaml` (`nama+nomorBuild`). Tag rilis: `v<nama>`.
 
+## [1.10.0] - 2026-12-07
+
+### Ditambahkan
+- Level 9: Dash the Sprinter, game lari tampak atas. Geser kiri/kanan pindah jalur, geser atas melompat, geser bawah merunduk (papan ketik uji: panah atau WASD).
+- Tiga step: 3, 4, 5 jalur; 30, 40, 50 baris rintangan; kecepatan 8 ke 10, 10 ke 13, 12 ke 16 satuan per detik (naik mulus sepanjang lintasan); jarak minimal antar baris 1000/900/800 ms; nyawa 3/3/2.
+- Rintangan: Pagar (lompat), Peti (hanya pindah jalur), Palang (merunduk), dan Peti beruntun (dua ketukan berjarak 600 ms, hanya Step 3). Baris penuh Pagar atau Palang menuntut lompat atau merunduk di jalur mana pun.
+- Tabrakan: nyawa berkurang 1 dan pemain kebal 1,2 detik; nyawa habis membuat step gagal seketika; sampai garis finis (1,5 detik setelah rintangan terakhir) membuat step menang. Menang tiga step = 3 bintang.
+- Lintasan diacak baru tiap percobaan lewat `Random` yang disuntikkan dengan aturan keadilan: selalu ada jalur lolos, jalur lolos terjangkau dari baris sebelumnya (maksimal 1/1/2 jalur), tidak ada tiga pola sama berturut-turut, dan jarak tambahan untuk dua baris penuh berbeda jenis.
+- Masukan: keputusan geser diambil saat melewati ambang 24 dp (satu keputusan per gestur), satu gerakan per frame, dan gerakan lompat/merunduk yang dipesan di 150 ms terakhir gerakan sebelumnya disimpan. Jeda dan lanjut: hitung mundur 3-2-1 dengan waktu simulasi tetap beku.
+- Simulasi memakai langkah tetap 8 ms sehingga hasil tidak bergantung pada laju frame (diuji pada 30, 60, dan 144 fps).
+- Karakter Dash (4 ekspresi), panggung stadion, ubin lintasan, pelari (empat bingkai lari, lompat, merunduk, kena), rintangan, garis finis, dan ikon nyawa lewat `tools/art/pixel_runner.py`; satu musik latar (132 BPM, 16 birama) dan 8 efek suara lewat `tools/audio/generate_runner_audio.py` (butuh numpy).
+- Kunci level: terbuka setelah Mira the Memory Keeper mendapat minimal 1 bintang.
+
+### Catatan penafsiran rancangan
+- Tabel peluang lulus pada rancangan dihitung tanpa masa kebal; masa kebal 1,2 detik hanya sedikit mengubahnya dan tes simulasi memakai toleransi lebar (0,13) agar tidak rapuh.
+- Keputusan terbuka diambil dengan nilai bawaan: tampak atas, kontrol geser saja, satu musik latar, nyawa Step 3 = 2, dan level 9 belum ditandai sebagai level terakhir.
+- Tombol penyetel utama bila terasa terlalu sulit atau mudah: `runnerLives[2]`, `runnerSpeedEnd`, dan `runnerMinGapMs` di `runner_config.dart`.
+
+### Teknis
+- Logika murni dan terpisah dari Flame: `runner_track.dart` (pembuat lintasan, aturan, dan pendeteksi pelanggaran), `runner_run.dart` (mesin tahap; melapor ke `LevelSession` tepat sekali per step), `runner_swipe.dart` (detektor geser), konstanta di `runner_config.dart`, tata letak dan panggung di `runner_stage.dart`, HUD di `runner_hud.dart`.
+- Tes baru di `test/levels/runner/`: konstanta (termasuk angka desimal di sumber), lintasan untuk ratusan seed, mesin tahap, detektor geser, simulasi pemain otomatis (galat 1, 3, 5%, pemain diam, pemain acak), dialog, registri, tata letak, aset, dan HUD. `app_flow_test`, `progress_test`, dan `audio_assets_test` disesuaikan untuk level ke-9; asersi versi 1.9.0 di tes memory dihapus (versi kini dicek di tes runner: 1.10.0+11).
+
 ## [1.9.0] - 2026-11-27
 
 ### Ditambahkan
