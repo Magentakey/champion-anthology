@@ -78,8 +78,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   unit: u,
                   total: MapProgress.displayTotal(progress),
                   maxStars: maxStars,
-                  showDevUnlock: kDevUnlock && !_devUnlocked, // DEV-UNLOCK
-                  onDevUnlock: () => setState(() => _devUnlocked = true), // DEV-UNLOCK
+                  devLabel: kDevUnlock ? (_devUnlocked ? 'END' : 'DEV') : null, // DEV-UNLOCK
+                  onDev: () {
+                    // DEV-UNLOCK: DEV membuka node terakhir; END membuka hasil Remix 3 bintang.
+                    if (_devUnlocked) {
+                      context.push('/play/final?dev=1');
+                    } else {
+                      setState(() => _devUnlocked = true);
+                    }
+                  },
                 ),
                 Expanded(
                   child: SafeArea(
@@ -116,12 +123,12 @@ class _TopBar extends StatelessWidget {
     required this.unit,
     required this.total,
     required this.maxStars,
-    required this.showDevUnlock, // DEV-UNLOCK
-    required this.onDevUnlock, // DEV-UNLOCK
+    required this.devLabel, // DEV-UNLOCK
+    required this.onDev, // DEV-UNLOCK
   });
 
-  final bool showDevUnlock; // DEV-UNLOCK
-  final VoidCallback onDevUnlock; // DEV-UNLOCK
+  final String? devLabel; // DEV-UNLOCK
+  final VoidCallback onDev; // DEV-UNLOCK
 
   final double unit;
   final int total;
@@ -149,7 +156,7 @@ class _TopBar extends StatelessWidget {
                     onPressed: () => context.go('/'),
                   ),
                 ),
-                if (showDevUnlock) // DEV-UNLOCK
+                if (devLabel != null) // DEV-UNLOCK
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Padding(
@@ -157,11 +164,11 @@ class _TopBar extends StatelessWidget {
                       child: GestureDetector(
                         key: const ValueKey('dev_unlock'),
                         behavior: HitTestBehavior.opaque,
-                        onTap: onDevUnlock,
+                        onTap: onDev,
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 3 * u, vertical: 2 * u),
                           color: const Color(0xCCE0485A),
-                          child: Text('DEV', style: PixelUi.text(u, color: PixelUi.cream)),
+                          child: Text(devLabel!, style: PixelUi.text(u, color: PixelUi.cream)),
                         ),
                       ),
                     ),
@@ -217,6 +224,7 @@ class _MapArea extends StatelessWidget {
   });
 
   final bool devUnlocked; // DEV-UNLOCK
+
 
   final double unit;
   final Size viewport;

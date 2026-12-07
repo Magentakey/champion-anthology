@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 
 import '../../core/level/level_session.dart';
+import '../../core/level/remix_mode.dart';
 import '../../shared/widgets/pixel_pattern.dart';
 import '../../shared/widgets/pixel_ui.dart';
 import 'fight_config.dart';
@@ -42,8 +43,8 @@ class FightHud extends StatelessWidget {
                 const SizedBox(width: 64),
                 Expanded(
                   child: _Fighter(
-                    portrait: 'assets/images/fight/portrait_rock.png',
-                    name: 'ROCK',
+                    portrait: RemixMode.active ? 'assets/images/remix/portrait_master.png' : 'assets/images/fight/portrait_rock.png',
+                    name: RemixMode.active ? 'MASTER' : 'ROCK',
                     hp: game.rockHp,
                     color: const Color(0xFFFFB300),
                     mirror: true,

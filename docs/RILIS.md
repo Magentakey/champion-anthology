@@ -73,3 +73,8 @@ Jika sempat muncul rilis setengah jadi di halaman Releases, hapus dulu di sana.
 
 - APK ditandatangani dengan kunci debug bawaan Flutter: bisa dipasang manual (izinkan sumber tidak dikenal), tetapi **tidak bisa diunggah ke Play Store**. Untuk Play Store perlu keystore rilis, `key.properties`, dan konfigurasi `signingConfigs` di `android/app/build.gradle.kts`.
 - Jangan commit file keystore atau `key.properties` ke repositori.
+- Akhir cerita: setelah Remix 3 bintang, tombol Akhir cerita tampil di layar hasil; empat panel muncul satu per satu, Lanjut membuka Kredit, Kembali di Kredit menuju peta.
+- Remix: semua lawan (boss tiap level, sprite Rock di Fight) tampil sebagai Grandmaster bertopeng; cek tiap ekspresi boss muncul sebagai Grandmaster dan HUD Fight bertuliskan MASTER.
+- Audio: setelah Remix selesai, main Rhea dan level lain beberapa kali; tidak boleh crash.
+- Kredit: hanya terbuka lewat akhir cerita (tidak ada di menu utama); bergulir otomatis, Kembali menuju peta.
+- Remix Runner: rintangan rapat (hanya 1-2 celah per baris) tetapi selalu ada jalur yang bisa dilewati; Remix Gambler memunculkan Lempar Koin.

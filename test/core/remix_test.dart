@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:champion_anthology/core/level/level_session.dart';
 import 'package:champion_anthology/core/level/remix_mode.dart';
 import 'package:champion_anthology/core/level/star_calculator.dart';
@@ -8,7 +10,9 @@ import 'package:champion_anthology/levels/maze/maze_config.dart';
 import 'package:champion_anthology/levels/memory/memory_config.dart';
 import 'package:champion_anthology/levels/rhythm/rhythm_chart.dart';
 import 'package:champion_anthology/levels/rhythm/rhythm_config.dart';
+import 'package:champion_anthology/levels/gambler/gambler_config.dart';
 import 'package:champion_anthology/levels/runner/runner_config.dart';
+import 'package:champion_anthology/levels/runner/runner_track.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -43,8 +47,67 @@ void main() {
       expect(session.stepsWon, 0);
     });
 
-    test('sesi biasa tetap mulai dari Step 1', () {
-      expect(LevelSession().step, 1);
+    test('sesi biasa tetap mulai dari Step 1 dan berakhir di Step 3', () {
+      final session = LevelSession();
+      expect(session.step, 1);
+      expect(session.finalStep, 3);
+      session.winStep();
+      session.winStep();
+      expect(session.isFinished, isFalse);
+      session.winStep();
+      expect(session.isFinished, isTrue);
+      expect(session.stepsWon, 3);
+    });
+
+    test('finalStep 2: menang di Step 2 langsung menyelesaikan sesi (Remix Gambler)', () {
+      final session = LevelSession(startStep: 2, finalStep: 2)..winStep();
+      expect(session.isFinished, isTrue);
+      expect(session.stepsWon, 1);
+      expect(session.step, 2);
+    });
+  });
+
+  group('Step Remix per lawan', () {
+    test('Gambler memakai Lempar Koin (Step 2); lawan lain Step 3', () {
+      expect(remixStepFor('gambler', 3), 2);
+      expect(gamblerGameOf(remixStepFor('gambler', 3)), LuckGame.coin);
+      expect(gamblerChanceOf(remixStepFor('gambler', 3)), 0.5);
+      for (final id in ['fight', 'genius', 'maze', 'cooking', 'archery', 'rhythm', 'memory', 'runner']) {
+        expect(remixStepFor(id, 3), 3, reason: id);
+      }
+    });
+  });
+
+  group('Lintasan Runner Remix', () {
+    test('rapat (jalur terkena banyak, celah sedikit) dan tetap adil di ratusan seed', () {
+      RemixMode.active = true;
+      var gaps = 0;
+      var rows = 0;
+      for (var seed = 0; seed < 300; seed++) {
+        final track = RunnerTrack.generate(3, Random(seed));
+        expect(RunnerTrack.violations(track), isEmpty, reason: 'seed $seed');
+        for (final row in track.rows) {
+          if (row.isChain) {
+            expect(row.lanes, hasLength(runnerRemixChainWidth));
+          } else {
+            expect(row.lanes.length, greaterThanOrEqualTo(3), reason: 'seed $seed baris ${row.index}');
+          }
+          gaps += row.laneCount - row.lanes.length;
+          rows++;
+        }
+      }
+      // rata-rata jalur bebas per baris: jauh di bawah 3 (sebelumnya 3-4 dari 5 jalur bebas)
+      expect(gaps / rows, lessThan(2.2));
+    });
+
+    test('di luar Remix lintasan tidak berubah: Peti Tunggal tetap satu jalur', () {
+      expect(RemixMode.active, isFalse);
+      final track = RunnerTrack.generate(3, Random(1));
+      for (final row in track.rows) {
+        if (row.kind == RunnerKind.crateOne || row.kind == RunnerKind.fenceOne || row.kind == RunnerKind.barOne) {
+          expect(row.lanes, hasLength(1));
+        }
+      }
     });
   });
 

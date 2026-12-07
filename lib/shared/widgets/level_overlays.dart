@@ -255,7 +255,11 @@ class RemixResultOverlay extends StatelessWidget {
     required this.message,
     required this.onRestart,
     required this.onExit,
+    this.onEnding,
   });
+
+  /// Bila tidak null (3 bintang), tombol "Akhir cerita" tampil di atas Ulangi.
+  final VoidCallback? onEnding;
 
   final int stars;
   final int clears;
@@ -314,7 +318,17 @@ class RemixResultOverlay extends StatelessWidget {
             ),
           ),
           SizedBox(height: 10 * u),
-          PixelButton(label: AppText.restart, onPressed: onRestart, wide: true, unit: u),
+          if (onEnding != null) ...[
+            PixelButton(
+              key: const ValueKey('remix_ending'),
+              label: AppText.endingButton,
+              onPressed: onEnding!,
+              wide: true,
+              unit: u,
+            ),
+            SizedBox(height: 6 * u),
+          ],
+          PixelButton(label: AppText.restart, onPressed: onRestart, wide: true, secondary: onEnding != null, unit: u),
           SizedBox(height: 6 * u),
           PixelButton(label: AppText.toLevelSelect, onPressed: onExit, wide: true, secondary: true, unit: u),
         ],

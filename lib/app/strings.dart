@@ -13,6 +13,9 @@ class AppText {
   static const storySkip = 'Lewati';
   static const storyTapHint = 'Ketuk layar untuk lanjut';
   static const storyContinue = 'Lanjut';
+  static const endingButton = 'Akhir cerita';
+  static const credits = 'Kredit';
+  static const creditsBack = 'Kembali';
 
   // Navigasi umum
   static const back = '< Kembali';

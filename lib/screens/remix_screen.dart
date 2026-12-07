@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app/strings.dart';
+import '../core/audio/audio_service.dart';
 import '../core/level/level_definition.dart';
 import '../core/level/level_game.dart';
 import '../core/level/level_session.dart';
@@ -27,7 +28,16 @@ enum _RemixPhase { playing, between, done }
 /// masing-masing singkat dan di tingkat Step 3. Lulus = menang Step 3 versi remix. Gagal tetap lanjut ke remix
 /// berikutnya. Bintang bonus = tiap kelipatan tiga remix yang lulus ([RemixScore]).
 class RemixScreen extends ConsumerStatefulWidget {
-  const RemixScreen({super.key, this.random, this.gameBuilder, this.betweenMs = 1400});
+  const RemixScreen({
+    super.key,
+    this.random,
+    this.gameBuilder,
+    this.betweenMs = 1400,
+    this.devSkipToResult = false, // DEV-UNLOCK
+  });
+
+  /// DEV-UNLOCK: langsung tampilkan hasil Remix 9/9 (3 bintang) tanpa bermain dan tanpa menyimpan bintang.
+  final bool devSkipToResult;
 
   /// Pengacak urutan remix; tes memberi seed tetap.
   final math.Random? random;
@@ -35,6 +45,9 @@ class RemixScreen extends ConsumerStatefulWidget {
 
   /// Lama jeda hasil antar-remix (ms).
   final int betweenMs;
+
+  /// Lama pop up "Remix n/9" tampil.
+  static const counterSeconds = 5;
 
   /// Lawan yang masuk remix: semua lawan reguler yang permainannya sudah ada.
   static List<LevelDefinition> participants() =>
@@ -63,6 +76,15 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.devSkipToResult) {
+      // DEV-UNLOCK: tanpa game; hasil palsu 9/9.
+      _order = RemixScreen.participants();
+      _results
+        ..clear()
+        ..addAll(List.filled(_order.length, true));
+      _phase = _RemixPhase.done;
+      return;
+    }
     _startRun();
   }
 
@@ -79,7 +101,8 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
   void _startRemix() {
     final level = _order[_index];
     RemixMode.active = true;
-    final session = LevelSession(startStep: StarCalculator.totalSteps)..addListener(_onSessionChanged);
+    final step = remixStepFor(level.id, StarCalculator.totalSteps);
+    final session = LevelSession(startStep: step, finalStep: step)..addListener(_onSessionChanged);
     _session = session;
     _game = widget.gameBuilder != null ? widget.gameBuilder!(level, session) : level.createGame!(session);
     _roundHandled = false;
@@ -140,6 +163,7 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
     final oldGame = _game;
     final oldSession = _session;
     oldSession?.removeListener(_onSessionChanged);
+    AudioService.instance.stopBgm(); // musik game sebelumnya (mis. Runner/Fight) tidak boleh tersisa
     setState(_startRun);
     _release(oldGame, oldSession);
   }
@@ -165,10 +189,13 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
 
   void _exit() => context.go('/levels');
 
+  void _openEnding() => context.go('/ending');
+
   @override
   void dispose() {
     _timer?.cancel();
     RemixMode.active = false;
+    AudioService.instance.stopBgm();
     if (_systemUiChanged) {
       SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
@@ -184,6 +211,7 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
   Widget build(BuildContext context) {
     final game = _game;
     final session = _session;
+    if (widget.devSkipToResult) return _devResult(); // DEV-UNLOCK
     if (game == null || session == null || _order.isEmpty) {
       final u = PixelUi.overlayUnit(context);
       return Scaffold(
@@ -241,31 +269,32 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
     );
   }
 
-  /// Penghitung kecil "Remix n/9" di tengah atas layar.
-  Widget _counter(BuildContext context) {
-    final u = PixelUi.overlayUnit(context);
-    return Positioned.fill(
-      child: IgnorePointer(
-        child: SafeArea(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: Padding(
-              padding: EdgeInsets.only(top: 4 * u),
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 4 * u, vertical: 2 * u),
-                color: const Color(0x99181228),
-                child: Text(
-                  AppText.remixTitle(_index + 1, _total),
-                  key: const ValueKey('remix_counter'),
-                  style: PixelUi.text(u, color: PixelUi.gold),
-                ),
-              ),
-            ),
-          ),
-        ),
+  /// DEV-UNLOCK: hasil Remix 9/9 tanpa bermain.
+  Widget _devResult() {
+    final stars = RemixScore.starsFor(_clears);
+    return Scaffold(
+      backgroundColor: PixelUi.night,
+      body: RemixResultOverlay(
+        stars: stars,
+        clears: _clears,
+        total: _total,
+        results: List.unmodifiable(_results),
+        message: AppText.remixLines[stars.clamp(0, AppText.remixLines.length - 1).toInt()],
+        onRestart: _exit,
+        onExit: _exit,
+        onEnding: _openEnding,
       ),
     );
   }
+
+  /// Pop up kecil "Remix n/9" di tengah atas layar; hilang sendiri setelah [counterSeconds] detik agar tidak menghalangi.
+  Widget _counter(BuildContext context) => Positioned.fill(
+        child: _RemixCounterPopup(
+          key: ValueKey('remix_counter_popup_$_index'),
+          text: AppText.remixTitle(_index + 1, _total),
+          seconds: RemixScreen.counterSeconds,
+        ),
+      );
 
   Widget _overlay(LevelGame game, LevelSession session) {
     switch (_phase) {
@@ -275,7 +304,7 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
           total: _total,
           passed: _results.isNotEmpty && _results.last,
           results: List.unmodifiable(_results),
-          nextName: _index + 1 < _total ? _order[_index + 1].shortName : null,
+          nextName: _index + 1 < _total ? _order[_index + 1].bossTitle : null,
         );
       case _RemixPhase.done:
         final stars = RemixScore.starsFor(_clears);
@@ -287,6 +316,7 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
           message: AppText.remixLines[stars.clamp(0, AppText.remixLines.length - 1).toInt()],
           onRestart: _restart,
           onExit: _exit,
+          onEnding: stars >= RemixScore.maxStars ? _openEnding : null,
         );
       case _RemixPhase.playing:
         return ListenableBuilder(
@@ -301,5 +331,60 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
               : const SizedBox.shrink(),
         );
     }
+  }
+}
+
+/// Pop up penghitung Remix: tampil [seconds] detik lalu hilang (tidak menangkap sentuhan).
+class _RemixCounterPopup extends StatefulWidget {
+  const _RemixCounterPopup({super.key, required this.text, required this.seconds});
+
+  final String text;
+  final int seconds;
+
+  @override
+  State<_RemixCounterPopup> createState() => _RemixCounterPopupState();
+}
+
+class _RemixCounterPopupState extends State<_RemixCounterPopup> {
+  Timer? _timer;
+  bool _visible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(Duration(seconds: widget.seconds), () {
+      if (mounted) setState(() => _visible = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_visible) return const SizedBox.shrink();
+    final u = PixelUi.overlayUnit(context);
+    return IgnorePointer(
+      child: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: EdgeInsets.only(top: 4 * u),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 4 * u, vertical: 2 * u),
+              color: const Color(0x99181228),
+              child: Text(
+                widget.text,
+                key: const ValueKey('remix_counter'),
+                style: PixelUi.text(u, color: PixelUi.gold),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

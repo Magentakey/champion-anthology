@@ -9,6 +9,13 @@ class RemixMode {
   static bool active = false;
 }
 
+/// Step yang dimainkan tiap lawan saat Remix. Bawaan Step 3 (tingkat tersulit); pengecualian di sini.
+/// Gambler memakai permainan Lempar Koin (Step 2, peluang 50%) sebagai remix-nya.
+const Map<String, int> remixStepOverrides = {'gambler': 2};
+
+/// Step Remix untuk lawan [levelId].
+int remixStepFor(String levelId, int defaultStep) => remixStepOverrides[levelId] ?? defaultStep;
+
 /// Aturan bintang Remix: tiap kelipatan tiga remix lulus menambah satu bintang.
 ///  - 0 lulus -> 0 bintang
 ///  - 1..3 lulus -> 1 bintang

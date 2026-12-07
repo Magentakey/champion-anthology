@@ -69,6 +69,14 @@ const int runnerRemixLives = 2;
 const int runnerRemixMaxShift = 2;
 const List<int> runnerRemixWeights = [15, 10, 15, 15, 15, 10, 20];
 
+/// Kerapatan rintangan Remix: jumlah jalur yang TIDAK terkena per jenis baris (lima jalur). Pagar dan palang
+/// menyisakan satu jalur lolos tanpa lompat/runduk; Peti tunggal menyisakan dua jalur; Dua Peti menyisakan satu;
+/// Peti Beruntun menutup dua jalur dua kali. Makin kecil angkanya makin rapat.
+const int runnerRemixFreePerFenceBar = 1;
+const int runnerRemixFreePerCrate = 2;
+const int runnerRemixFreePerCrateTwo = 1;
+const int runnerRemixChainWidth = 2;
+
 /// Jumlah jalur terbanyak (Step 3).
 const int runnerMaxLanes = 5;
 

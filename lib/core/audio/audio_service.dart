@@ -98,6 +98,11 @@ class AudioService {
 
   final ValueNotifier<bool> muted = ValueNotifier(false);
   final Map<Sfx, Future<Future<void> Function()?>> _starters = {};
+  final Map<Sfx, Future<void> Function()> _disposers = {};
+
+  /// Batas pool SFX yang hidup bersamaan. Tiap pool memegang pemutar media native; setelah Remix (sembilan game
+  /// berbeda) jumlahnya bisa menumpuk dan membuat HP kelas bawah menutup sendiri. Yang paling lama tak dipakai dilepas.
+  static const maxLivePools = 12;
   SharedPreferences? _prefs;
 
   String? _bgmFile;
@@ -122,17 +127,39 @@ class AudioService {
     }
   }
 
-  Future<Future<void> Function()?> _starterOf(Sfx sfx) => _starters.putIfAbsent(sfx, () async {
-        try {
-          final pool = await FlameAudio.createPool(sfx.file, minPlayers: 1, maxPlayers: 2);
-          return () async {
-            await pool.start();
-          };
-        } catch (e) {
-          debugPrint('Gagal membuat pool SFX ${sfx.file}: $e');
-          return null;
-        }
-      });
+  Future<Future<void> Function()?> _starterOf(Sfx sfx) {
+    final existing = _starters.remove(sfx);
+    if (existing != null) {
+      _starters[sfx] = existing; // pindah ke ujung = paling baru dipakai
+      return existing;
+    }
+    final created = _createStarter(sfx);
+    _starters[sfx] = created;
+    _evictOldPools(keep: sfx);
+    return created;
+  }
+
+  Future<Future<void> Function()?> _createStarter(Sfx sfx) async {
+    try {
+      final pool = await FlameAudio.createPool(sfx.file, minPlayers: 1, maxPlayers: 2);
+      _disposers[sfx] = () => pool.dispose();
+      return () async {
+        await pool.start();
+      };
+    } catch (e) {
+      debugPrint('Gagal membuat pool SFX ${sfx.file}: $e');
+      return null;
+    }
+  }
+
+  void _evictOldPools({required Sfx keep}) {
+    while (_starters.length > maxLivePools) {
+      final oldest = _starters.keys.firstWhere((k) => k != keep);
+      _starters.remove(oldest);
+      final dispose = _disposers.remove(oldest);
+      if (dispose != null) unawaited(_safeStart(dispose));
+    }
+  }
 
   Future<void> setMuted(bool value) async {
     muted.value = value;

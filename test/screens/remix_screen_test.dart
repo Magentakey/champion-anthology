@@ -27,9 +27,11 @@ class _Harness {
   final List<String> built = [];
   final List<LevelSession> sessions = [];
   final List<bool> modeAtBuild = [];
+  final List<String> ids = [];
 
   LevelGame build(LevelDefinition level, LevelSession session) {
     built.add(level.id);
+    ids.add(level.id);
     sessions.add(session);
     modeAtBuild.add(RemixMode.active);
     return _StubGame(session, level.id);
@@ -52,6 +54,7 @@ Future<(_Harness, SharedPreferences)> _pump(WidgetTester tester, {int seed = 7})
         builder: (context, state) => RemixScreen(random: Random(seed), gameBuilder: harness.build, betweenMs: 10),
       ),
       GoRoute(path: '/levels', builder: (context, state) => const Text('peta')),
+      GoRoute(path: '/ending', builder: (context, state) => const Text('layar ending')),
     ],
   );
   addTearDown(router.dispose);
@@ -154,6 +157,84 @@ void main() {
     expect(h.built, hasLength(10));
     expect(find.byKey(const ValueKey('remix_result_title')), findsNothing);
     expect(tester.widget<Text>(find.byKey(const ValueKey('remix_counter'))).data, AppText.remixTitle(1, 9));
+  });
+
+  testWidgets('penghitung Remix berupa pop up yang hilang setelah 5 detik', (tester) async {
+    await _pump(tester);
+    expect(find.byKey(const ValueKey('remix_counter')), findsOneWidget);
+    await tester.pump(const Duration(seconds: RemixScreen.counterSeconds - 1));
+    expect(find.byKey(const ValueKey('remix_counter')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byKey(const ValueKey('remix_counter')), findsNothing);
+  });
+
+  testWidgets('hanya Remix 3 bintang yang memunculkan tombol Akhir cerita, dan tombol itu membuka ending', (tester) async {
+    final (h, _) = await _pump(tester);
+    for (var i = 0; i < 9; i++) {
+      await _finishCurrent(tester, h, win: i < 7);
+    }
+    expect(find.byKey(const ValueKey('remix_ending')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('remix_ending')));
+    await _settle(tester);
+    expect(find.text('layar ending'), findsOneWidget);
+  });
+
+  testWidgets('di bawah 3 bintang tidak ada tombol Akhir cerita', (tester) async {
+    final (h, _) = await _pump(tester);
+    for (var i = 0; i < 9; i++) {
+      await _finishCurrent(tester, h, win: i < 6);
+    }
+    expect(find.byKey(const ValueKey('remix_ending')), findsNothing);
+  });
+
+  testWidgets('Gambler dimainkan di Step 2 (Lempar Koin) dan selesai setelah satu kemenangan', (tester) async {
+    final (h, _) = await _pump(tester);
+    for (var i = 0; i < 9; i++) {
+      final id = h.ids.last;
+      final session = h.sessions.last;
+      if (id == 'gambler') {
+        expect(session.step, 2);
+        expect(session.finalStep, 2);
+      } else {
+        expect(session.step, 3);
+        expect(session.finalStep, 3);
+      }
+      await _finishCurrent(tester, h, win: true);
+    }
+  });
+
+  testWidgets('DEV: devSkipToResult menampilkan hasil 9/9 (3 bintang) dengan tombol Akhir cerita, tanpa menyimpan',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final store = await SharedPreferences.getInstance();
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (context, state) => const RemixScreen(devSkipToResult: true)),
+        GoRoute(path: '/levels', builder: (context, state) => const Text('peta')),
+        GoRoute(path: '/ending', builder: (context, state) => const Text('layar ending')),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPrefsProvider.overrideWithValue(store)],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await _settle(tester);
+
+    expect(tester.widget<Text>(find.byKey(const ValueKey('remix_summary'))).data, AppText.remixSummary(9, 9));
+    expect(find.byKey(const ValueKey('remix_ending')), findsOneWidget);
+    expect(store.getInt('stars_final'), isNull);
+    expect(RemixMode.active, isFalse);
+
+    await tester.tap(find.byKey(const ValueKey('remix_ending')));
+    await _settle(tester);
+    expect(find.text('layar ending'), findsOneWidget);
   });
 
   testWidgets('menutup layar mematikan mode Remix', (tester) async {

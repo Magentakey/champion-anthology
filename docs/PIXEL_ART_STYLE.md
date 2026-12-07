@@ -345,3 +345,7 @@ Menambah pose: edit `FIGHT_POSES` di `fight_poses.py`, jalankan `fight_poses.py`
 - **Nyawa:** `heart_on.png` dan `heart_off.png` 24x24.
 - **Boss:** Dash berambut jingga runcing dengan ikat kepala putih, jaket hijau kebiruan, celana pendek biru tua, dan sepatu jingga; spesifikasi `DASH` di `pixel_kit.py`, empat ekspresi (`boss_idle`, `boss_shock`, `boss_laugh`, `boss_defeat`).
 - **HUD:** bilah atas "Ronde n/3", gelembung Dash, baris nyawa dan bar "Finis", banner "LARI" dengan petunjuk geser (hanya Step 1), hitung mundur 3-2-1 dan "LARI!", serta hasil LULUS/GAGAL.
+
+## Panel akhir cerita
+
+`python tools/art/pixel_ending.py` menulis `assets/images/story/ending_1..4.png` (skala 3x seperti panel intro). Memakai karakter dan primitif `pixel_scenes.py`; Grandmaster digambar prosedural (`grandmaster()`), wajahnya sengaja tetap gelap di balik tudung setelah topeng retak.

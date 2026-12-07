@@ -363,7 +363,7 @@ class GamblerGame extends LevelGame with KeyboardEvents {
       return;
     }
 
-    final last = session.step >= StarCalculator.totalSteps;
+    final last = session.step >= session.finalStep;
     if (last) {
       _resultLine = _pick(GamblerDialog.resultByStars[StarCalculator.totalSteps]);
       _boss.setExpression(BossExpression.defeat);

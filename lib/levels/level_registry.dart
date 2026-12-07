@@ -131,7 +131,7 @@ const levelRegistry = <LevelDefinition>[
     number: 10,
     bossName: 'Grandmaster',
     introDialog: 'Setiap juara sebelum dirimu\npernah menantangku.\nKini giliranmu merebut tahta ini.',
-    tip: 'Sembilan remix acak, semuanya tingkat tersulit. Tiap tiga remix lulus = satu bintang.',
+    tip: 'Sembilan remix acak, semuanya tingkat tersulit. Tiap tiga remix lulus = satu bintang. Grandmaster meminjam arena dan permainan para juara, jadi namanya tetap nama juara.',
     mapName: 'Master',
     blurb: 'Sembilan remix acak',
     difficulty: LevelDifficulty.hard,

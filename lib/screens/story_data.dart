@@ -25,3 +25,24 @@ const storyPanels = <StoryPanel>[
     caption: 'Aku akan mengalahkan mereka semua!',
   ),
 ];
+
+/// Akhir cerita: tampil setelah Remix Grandmaster ditamatkan dengan 3 bintang. Tata letak sama dengan intro.
+/// Identitas Grandmaster sengaja tetap misteri.
+const endingPanels = <StoryPanel>[
+  StoryPanel(
+    image: 'assets/images/story/ending_1.png',
+    caption: 'Sembilan juara. Sembilan ujian. Semuanya kulewati.',
+  ),
+  StoryPanel(
+    image: 'assets/images/story/ending_2.png',
+    caption: 'Topeng sang Grandmaster pun retak...',
+  ),
+  StoryPanel(
+    image: 'assets/images/story/ending_3.png',
+    caption: 'Tahta ini kini milikmu.',
+  ),
+  StoryPanel(
+    image: 'assets/images/story/ending_4.png',
+    caption: 'Juara baru telah lahir!',
+  ),
+];

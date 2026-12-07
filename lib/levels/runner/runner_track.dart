@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../../core/level/remix_mode.dart';
 import 'runner_config.dart';
 
 /// Tuntutan sebuah jalur pada satu baris: bebas, harus melompat, harus merunduk, atau tertutup (tidak bisa dilewati).
@@ -151,6 +152,7 @@ class RunnerTrack {
 
   /// Jalur yang terkena untuk [kind]: semua (baris penuh), dua bersebelahan, atau satu jalur acak.
   static List<int> _drawLanes(RunnerKind kind, int lanes, Random random) {
+    if (RemixMode.active) return _drawRemixLanes(kind, lanes, random);
     switch (kind) {
       case RunnerKind.fenceAll:
       case RunnerKind.barAll:
@@ -164,6 +166,28 @@ class RunnerTrack {
       case RunnerKind.crateChain:
         return [random.nextInt(lanes)];
     }
+  }
+
+  /// Remix: baris jauh lebih rapat. Jenis "satu jalur" menutup beberapa jalur bersebelahan (lihat konstanta
+  /// `runnerRemix*` di konfigurasi) sehingga hanya tersisa satu atau dua celah.
+  static List<int> _drawRemixLanes(RunnerKind kind, int lanes, Random random) {
+    final int width;
+    switch (kind) {
+      case RunnerKind.fenceAll:
+      case RunnerKind.barAll:
+        width = lanes;
+      case RunnerKind.fenceOne:
+      case RunnerKind.barOne:
+        width = lanes - runnerRemixFreePerFenceBar;
+      case RunnerKind.crateOne:
+        width = lanes - runnerRemixFreePerCrate;
+      case RunnerKind.crateTwo:
+        width = lanes - runnerRemixFreePerCrateTwo;
+      case RunnerKind.crateChain:
+        width = runnerRemixChainWidth;
+    }
+    final first = random.nextInt(lanes - width + 1);
+    return [for (var i = 0; i < width; i++) first + i];
   }
 
   static RunnerRow _build(int index, RunnerKind kind, List<int> lanes, int laneCount) =>
@@ -200,6 +224,10 @@ class RunnerTrack {
     int maxShift,
     Random random,
   ) {
+    if (RemixMode.active) {
+      // Pagar lebar: semua jalur tetap bisa dilewati (lompat), jadi selalu sah dan terjangkau.
+      return _build(index, RunnerKind.fenceOne, _drawRemixLanes(RunnerKind.fenceOne, lanes, random), lanes);
+    }
     final order = [for (var i = 0; i < lanes; i++) i]..shuffle(random);
     for (final lane in order) {
       final candidate = _build(index, RunnerKind.fenceOne, [lane], lanes);

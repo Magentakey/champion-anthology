@@ -25,7 +25,13 @@ const _panelRects = <_PanelRect>[
 /// Storyboard 4 panel bergaya pixel art. Ketuk layar untuk memunculkan panel berikutnya.
 /// Tampil setiap kali Main ditekan. Urutan baca: 1 (atas), 2 (tengah), 3 (kiri bawah), 4 (kanan bawah).
 class StoryboardScreen extends StatefulWidget {
-  const StoryboardScreen({super.key});
+  const StoryboardScreen({super.key, this.panels = storyPanels, this.nextRoute = '/levels'});
+
+  /// Panel yang ditampilkan (intro bawaan; layar akhir cerita memberi [endingPanels]).
+  final List<StoryPanel> panels;
+
+  /// Tujuan setelah Lanjut atau Lewati.
+  final String nextRoute;
 
   @override
   State<StoryboardScreen> createState() => _StoryboardScreenState();
@@ -34,16 +40,16 @@ class StoryboardScreen extends StatefulWidget {
 class _StoryboardScreenState extends State<StoryboardScreen> {
   int _revealed = 1;
 
-  bool get _allRevealed => _revealed >= storyPanels.length;
+  bool get _allRevealed => _revealed >= widget.panels.length;
 
   void _advance() {
     if (!_allRevealed) setState(() => _revealed++);
   }
 
-  void _finish() => context.go('/levels');
+  void _finish() => context.go(widget.nextRoute);
 
   Widget _panel(int index, double u) {
-    final panel = storyPanels[index];
+    final panel = widget.panels[index];
     final r = _panelRects[index];
     final visible = index < _revealed;
     return Positioned(
@@ -141,7 +147,7 @@ class _StoryboardScreenState extends State<StoryboardScreen> {
                           ),
                         ),
                       ),
-                      for (var i = 0; i < storyPanels.length; i++) _panel(i, u),
+                      for (var i = 0; i < widget.panels.length; i++) _panel(i, u),
                       Positioned(
                         left: 0,
                         right: 0,
@@ -162,7 +168,7 @@ class _StoryboardScreenState extends State<StoryboardScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            for (var i = 0; i < storyPanels.length; i++)
+                            for (var i = 0; i < widget.panels.length; i++)
                               Container(
                                 width: 8 * u,
                                 height: 6 * u,

@@ -56,4 +56,12 @@ class LevelDefinition {
 
   /// Nama untuk pil node di peta.
   String get shortName => mapName ?? bossName;
+
+  /// Gelar lawan tanpa nama pribadi ("Rock the Fighter" -> "Fighter"). Dipakai Remix, karena di sana semua lawan
+  /// adalah Grandmaster yang tanpa nama. Tanpa " the " (mis. "Cooking Champion") dipakai utuh.
+  String get bossTitle {
+    const marker = ' the ';
+    final i = bossName.indexOf(marker);
+    return i < 0 ? bossName : bossName.substring(i + marker.length);
+  }
 }
