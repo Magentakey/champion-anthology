@@ -55,4 +55,26 @@ void main() {
     expect(MapProgress.totalStars(avgTwo), 18);
     expect(MapProgress.finalUnlocked(avgTwo), isFalse);
   });
+
+  group('Bintang bonus Grandmaster', () {
+    test('bonus dibaca dari bintang lawan terakhir dan dipotong ke 0..3', () {
+      expect(MapProgress.bonusStars(const {}), 0);
+      expect(MapProgress.bonusStars({MapConfig.finalId: 2}), 2);
+      expect(MapProgress.bonusStars({MapConfig.finalId: 9}), 3);
+      expect(MapProgress.bonusStars({MapConfig.finalId: -1}), 0);
+    });
+
+    test('bonus tidak masuk totalStars dan tidak membuka node terakhir', () {
+      final progress = {..._progressWith(10), MapConfig.finalId: 3};
+      expect(MapProgress.totalStars(progress), 10);
+      expect(MapProgress.finalUnlocked(progress), isFalse);
+      expect(MapProgress.starsNeeded(progress), 10);
+    });
+
+    test('displayTotal menambahkan bonus dan bisa melebihi maksimum (30/27)', () {
+      expect(MapProgress.displayTotal({..._progressWith(27), MapConfig.finalId: 3}), 30);
+      expect(MapProgress.displayTotal({..._progressWith(27), MapConfig.finalId: 3}), greaterThan(MapProgress.maxStars()));
+      expect(MapProgress.displayTotal(_progressWith(12)), 12);
+    });
+  });
 }

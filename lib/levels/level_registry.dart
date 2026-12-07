@@ -129,12 +129,14 @@ const levelRegistry = <LevelDefinition>[
   LevelDefinition(
     id: 'final',
     number: 10,
-    bossName: '???',
-    introDialog: '...',
-    mapName: '???',
-    blurb: 'Lawan terakhir',
+    bossName: 'Grandmaster',
+    introDialog: 'Setiap juara sebelum dirimu\npernah menantangku.\nKini giliranmu merebut tahta ini.',
+    tip: 'Sembilan remix acak, semuanya tingkat tersulit. Tiap tiga remix lulus = satu bintang.',
+    mapName: 'Master',
+    blurb: 'Sembilan remix acak',
     difficulty: LevelDifficulty.hard,
     isFinal: true,
+    isRemix: true,
   ),
 ];
 

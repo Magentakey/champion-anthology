@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../../core/level/remix_mode.dart';
 import 'rhythm_config.dart';
 
 /// Satu not: waktu jatuh di garis ketuk (detik sejak ketukan pertama lagu) dan jalur (0..3).
@@ -77,14 +78,16 @@ class RhythmChart {
   /// Lagu untuk [step] (1..3), dibuat sekali dari konfigurasi lalu disimpan.
   static RhythmChart forStep(int step) {
     final s = step.clamp(1, rhythmBpm.length).toInt();
+    // Lagu Remix disimpan terpisah (kunci 4) agar tidak bercampur dengan lagu Step 3 asli.
+    final key = RemixMode.active ? rhythmBpm.length + 1 : s;
     return _cache.putIfAbsent(
-      s,
+      key,
       () => RhythmChart.generate(
         bpm: rhythmBpmOf(s),
         bars: rhythmBarsOf(s),
         noteCount: rhythmNoteCountOf(s),
-        doubles: rhythmDoubleCount[s - 1],
-        seed: rhythmSeeds[s - 1],
+        doubles: rhythmDoublesOf(s),
+        seed: rhythmSeedOf(s),
         gridPerBeat: s >= 3 ? 4 : 2,
         maxLaneJump: s == 1 ? 2 : 3,
         bias: s == 1

@@ -60,7 +60,7 @@ class ArcheryGame extends LevelGame with KeyboardEvents {
 
   // Diisi dari step sesi sejak awal (bukan baru di onLoad), karena HUD Flutter membaca targetScore/arrowsTotal
   // pada frame pertama, sebelum onLoad selesai. startStep() tetap menimpanya tiap pergantian step.
-  late ArcheryStepConfig _config = archerySteps[session.step - 1];
+  late ArcheryStepConfig _config = archeryStepConfig(session.step);
   TargetMotion? _motion;
   ArcheryShot? _shot;
   ShotResult? _pending;
@@ -140,7 +140,7 @@ class ArcheryGame extends LevelGame with KeyboardEvents {
   // ---------------- alur step ----------------
   @override
   void startStep(int step) {
-    _config = archerySteps[step - 1];
+    _config = archeryStepConfig(step);
     _motion = TargetMotion(_config, _rng);
     _clock = 0;
     _shot = null;

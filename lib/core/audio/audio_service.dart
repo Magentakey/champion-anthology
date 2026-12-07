@@ -81,8 +81,9 @@ enum Sfx {
   final String file;
 }
 
-/// Pemutar SFX berlatensi rendah (AudioPool / SoundPool) dengan tombol mute tersimpan.
-/// Pool dibuat sekali saat aplikasi mulai, jadi tidak ada jeda saat pertama diputar.
+/// Pemutar SFX berlatensi rendah (AudioPool) dengan tombol mute tersimpan.
+/// Pool dibuat malas (saat SFX pertama kali diputar) dan dipakai ulang sesudahnya. Membuat semua pool sekaligus
+/// saat aplikasi mulai melahirkan puluhan pemutar media native dan membuat HP kelas bawah macet atau menutup sendiri.
 class AudioService {
   AudioService._();
 
@@ -96,7 +97,7 @@ class AudioService {
   static const runnerBgm = 'runner_bgm.wav';
 
   final ValueNotifier<bool> muted = ValueNotifier(false);
-  final Map<Sfx, Future<void> Function()> _starters = {};
+  final Map<Sfx, Future<Future<void> Function()?>> _starters = {};
   SharedPreferences? _prefs;
 
   String? _bgmFile;
@@ -110,21 +111,28 @@ class AudioService {
     // otomatis menjeda musik saat aplikasi masuk latar belakang
     FlameAudio.bgm.initialize();
 
-    for (final sfx in Sfx.values) {
-      try {
-        final pool = await FlameAudio.createPool(
-          sfx.file,
-          minPlayers: 1,
-          maxPlayers: 4,
-        );
-        _starters[sfx] = () async {
-          await pool.start();
-        };
-      } catch (e) {
-        debugPrint('Gagal membuat pool SFX ${sfx.file}: $e');
-      }
+    // Hangatkan hanya SFX umum, tanpa menunda mulai aplikasi.
+    unawaited(preload(const [Sfx.correct, Sfx.wrong, Sfx.tick, Sfx.stepUp, Sfx.win, Sfx.lose]));
+  }
+
+  /// Membuat pool [sfxList] lebih awal agar bunyi pertamanya tidak terlambat.
+  Future<void> preload(Iterable<Sfx> sfxList) async {
+    for (final sfx in sfxList) {
+      await _starterOf(sfx);
     }
   }
+
+  Future<Future<void> Function()?> _starterOf(Sfx sfx) => _starters.putIfAbsent(sfx, () async {
+        try {
+          final pool = await FlameAudio.createPool(sfx.file, minPlayers: 1, maxPlayers: 2);
+          return () async {
+            await pool.start();
+          };
+        } catch (e) {
+          debugPrint('Gagal membuat pool SFX ${sfx.file}: $e');
+          return null;
+        }
+      });
 
   Future<void> setMuted(bool value) async {
     muted.value = value;
@@ -169,10 +177,11 @@ class AudioService {
   }
 
   void play(Sfx sfx) {
-    if (muted.value) return;
-    final start = _starters[sfx];
-    if (start == null) return;
-    unawaited(_safeStart(start));
+    if (muted.value || _prefs == null) return; // _prefs null = belum init (mis. di tes)
+    unawaited(_safeStart(() async {
+      final start = await _starterOf(sfx);
+      await start?.call();
+    }));
   }
 
   Future<void> _safeStart(Future<void> Function() start) async {

@@ -1,3 +1,5 @@
+import '../../core/level/remix_mode.dart';
+
 /// Tuning kesulitan Level 5 (Bima the Shooter): ubah angka di sini saja.
 ///
 /// Satuan jarak: 1,0 = jari-jari papan sasaran. Cincin papan: 0,2 / 0,4 / 0,6 / 0,8 / 1,0.
@@ -60,6 +62,23 @@ const archerySteps = <ArcheryStepConfig>[
     targetSpeed: 1.1,
   ),
 ];
+
+/// Tuning Remix: angin kencang dan papan bergerak seperti Step 3, tetapi hanya empat panah.
+const archeryRemixStep = ArcheryStepConfig(
+  arrows: 4,
+  targetScore: 26,
+  aimX: 0.95,
+  aimY: 0.75,
+  aimSpeed: 1.5,
+  shake: 0.50,
+  wind: 0.50,
+  targetX: 0.40,
+  targetY: 0.20,
+  targetSpeed: 1.1,
+);
+
+/// Konfigurasi aktif untuk [step] (1..3), atau tuning Remix saat mode Remix menyala.
+ArcheryStepConfig archeryStepConfig(int step) => RemixMode.active ? archeryRemixStep : archerySteps[step - 1];
 
 const archeryStepLabels = <String>['Mudah', 'Sedang', 'Sulit'];
 

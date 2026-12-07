@@ -133,11 +133,29 @@ void main() {
       expect(find.byKey(const ValueKey('card_start')), findsNothing);
     });
 
-    testWidgets('kartu terbuka tetapi belum ada permainannya: Segera hadir tanpa tombol Mulai', (tester) async {
+    testWidgets('kartu terbuka: Grandmaster dengan tombol Mulai (Remix), tanpa teks terkunci atau segera hadir',
+        (tester) async {
       await _pumpMap(tester, prefs: _stars(21));
       await _openCard(tester, MapConfig.finalId);
-      expect(find.byKey(const ValueKey('card_soon_text')), findsOneWidget);
-      expect(find.byKey(const ValueKey('card_start')), findsNothing);
+      expect(_text(tester, 'card_name'), 'Grandmaster');
+      expect(find.byKey(const ValueKey('card_start')), findsOneWidget);
+      expect(find.byKey(const ValueKey('card_soon_text')), findsNothing);
+      expect(find.byKey(const ValueKey('card_locked_text')), findsNothing);
+    });
+
+    testWidgets('bintang bonus Grandmaster menambah total di bilah atas dan berwarna neon bila melebihi maksimum',
+        (tester) async {
+      await _pumpMap(tester, prefs: {..._stars(27), 'stars_final': 3});
+      expect(_text(tester, 'total_stars'), '30/27');
+      final style = tester.widget<Text>(find.byKey(const ValueKey('total_stars'))).style!;
+      expect(style.color, MapScreen.neon);
+    });
+
+    testWidgets('total yang belum melebihi maksimum tetap berwarna krem', (tester) async {
+      await _pumpMap(tester, prefs: {..._stars(20), 'stars_final': 2});
+      expect(_text(tester, 'total_stars'), '22/27');
+      final style = tester.widget<Text>(find.byKey(const ValueKey('total_stars'))).style!;
+      expect(style.color, PixelUi.cream);
     });
   });
 

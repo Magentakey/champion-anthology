@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
+import '../../core/dev_flags.dart'; // DEV-UNLOCK
 import '../../core/level/level_definition.dart';
 import '../../core/save/progress_repository.dart';
 import '../../levels/level_registry.dart';
@@ -23,6 +24,10 @@ class MapScreen extends ConsumerStatefulWidget {
 
   /// Warna rumput peta; mengisi sisi kiri dan kanan di layar yang lebih lebar dari kisi.
   static const Color grass = Color(0xFF5CAA54);
+
+  /// Warna neon untuk total bintang yang melampaui maksimum (bonus Grandmaster).
+  static const Color neon = Color(0xFF5CF2FF);
+  static const Color neonOutline = Color(0xFF1B3FA8);
   static const Color barColor = Color(0xFF3C3489);
 
   @override
@@ -32,6 +37,7 @@ class MapScreen extends ConsumerStatefulWidget {
 class _MapScreenState extends ConsumerState<MapScreen> {
   String? _selected;
   ScrollController? _controller;
+  bool _devUnlocked = false; // DEV-UNLOCK
 
   @override
   void dispose() {
@@ -54,7 +60,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   Widget build(BuildContext context) {
     final progress = ref.watch(progressProvider);
     final notifier = ref.read(progressProvider.notifier);
-    final total = MapProgress.totalStars(progress);
     final maxStars = MapProgress.maxStars();
 
     return PopScope(
@@ -69,7 +74,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             final u = math.min(c.maxWidth, c.maxHeight) / MapConfig.contentWidth;
             return Column(
               children: [
-                _TopBar(unit: u, total: total, maxStars: maxStars),
+                _TopBar(
+                  unit: u,
+                  total: MapProgress.displayTotal(progress),
+                  maxStars: maxStars,
+                  showDevUnlock: kDevUnlock && !_devUnlocked, // DEV-UNLOCK
+                  onDevUnlock: () => setState(() => _devUnlocked = true), // DEV-UNLOCK
+                ),
                 Expanded(
                   child: SafeArea(
                     top: false,
@@ -86,6 +97,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         onSelect: _select,
                         onClose: _close,
                         onStart: _start,
+                        devUnlocked: _devUnlocked, // DEV-UNLOCK
                       ),
                     ),
                   ),
@@ -100,7 +112,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.unit, required this.total, required this.maxStars});
+  const _TopBar({
+    required this.unit,
+    required this.total,
+    required this.maxStars,
+    required this.showDevUnlock, // DEV-UNLOCK
+    required this.onDevUnlock, // DEV-UNLOCK
+  });
+
+  final bool showDevUnlock; // DEV-UNLOCK
+  final VoidCallback onDevUnlock; // DEV-UNLOCK
 
   final double unit;
   final int total;
@@ -128,6 +149,23 @@ class _TopBar extends StatelessWidget {
                     onPressed: () => context.go('/'),
                   ),
                 ),
+                if (showDevUnlock) // DEV-UNLOCK
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: EdgeInsets.only(left: 66 * u),
+                      child: GestureDetector(
+                        key: const ValueKey('dev_unlock'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onDevUnlock,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: 3 * u, vertical: 2 * u),
+                          color: const Color(0xCCE0485A),
+                          child: Text('DEV', style: PixelUi.text(u, color: PixelUi.cream)),
+                        ),
+                      ),
+                    ),
+                  ),
                 Text(
                   AppText.mapTitle,
                   key: const ValueKey('map_title'),
@@ -145,7 +183,9 @@ class _TopBar extends StatelessWidget {
                         Text(
                           '$total/$maxStars',
                           key: const ValueKey('total_stars'),
-                          style: PixelUi.text(u, color: PixelUi.cream),
+                          style: total > maxStars
+                              ? PixelUi.text(u, color: MapScreen.neon, outline: MapScreen.neonOutline)
+                              : PixelUi.text(u, color: PixelUi.cream),
                         ),
                       ],
                     ),
@@ -173,7 +213,10 @@ class _MapArea extends StatelessWidget {
     required this.onSelect,
     required this.onClose,
     required this.onStart,
+    required this.devUnlocked, // DEV-UNLOCK
   });
+
+  final bool devUnlocked; // DEV-UNLOCK
 
   final double unit;
   final Size viewport;
@@ -193,7 +236,7 @@ class _MapArea extends StatelessWidget {
     final controller = controllerOf(
       MapLayout.initialOffset(viewportHeight: viewport.height, u: u, id: lastPlayed),
     );
-    final finalOpen = MapProgress.finalUnlocked(progress);
+    final finalOpen = MapProgress.finalUnlocked(progress) || devUnlocked; // DEV-UNLOCK
     final total = MapProgress.totalStars(progress);
 
     return Stack(
@@ -277,7 +320,7 @@ class _MapArea extends StatelessWidget {
     final isFinal = level.isFinal;
     final locked = isFinal && !finalOpen;
     final label = isFinal
-        ? (locked ? AppText.finalLockedSemantics(MapConfig.finalStarsRequired) : AppText.finalSemantics)
+        ? (locked ? AppText.finalLockedSemantics(MapConfig.finalStarsRequired) : AppText.finalSemantics(stars))
         : AppText.nodeSemantics(level.shortName, stars, OpponentCard.difficultyLabel(level.difficulty));
     return Positioned(
       left: r.left * u,
@@ -289,7 +332,7 @@ class _MapArea extends StatelessWidget {
         unit: u,
         stars: stars,
         locked: locked,
-        pulsing: !isFinal && level.available && stars == 0,
+        pulsing: level.available && stars == 0 && (!isFinal || finalOpen),
         semanticsLabel: label,
         progressText: isFinal && locked ? '$total/${MapConfig.finalStarsRequired}' : null,
         onTap: () => onSelect(id),

@@ -22,6 +22,17 @@ class MapProgress {
     return sum;
   }
 
+  /// Bintang bonus dari lawan terakhir (Remix Grandmaster), 0..3. Tidak ikut dalam [totalStars] dan
+  /// tidak dihitung untuk syarat membuka node terakhir.
+  static int bonusStars(Map<String, int> progress) {
+    final level = levelById(MapConfig.finalId);
+    if (level == null || !level.available) return 0;
+    return (progress[level.id] ?? 0).clamp(0, StarCalculator.totalSteps).toInt();
+  }
+
+  /// Angka di bilah atas peta: bintang reguler ditambah bonus. Bisa melebihi [maxStars] (mis. 30/27).
+  static int displayTotal(Map<String, int> progress) => totalStars(progress) + bonusStars(progress);
+
   static bool finalUnlocked(Map<String, int> progress) =>
       totalStars(progress) >= MapConfig.finalStarsRequired;
 

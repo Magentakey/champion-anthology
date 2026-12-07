@@ -89,10 +89,13 @@ void main() {
       expect(find.byKey(const ValueKey('card_soon_text')), findsNothing);
     });
 
-    testWidgets('terbuka tetapi belum ada permainannya: Segera hadir, tanpa Mulai', (tester) async {
+    testWidgets('terbuka: kartu Grandmaster punya dialog, cara main, dan tombol Mulai', (tester) async {
       await _pumpCard(tester, levelById(_finalId)!);
-      expect(find.byKey(const ValueKey('card_soon_text')), findsOneWidget);
-      expect(find.byKey(const ValueKey('card_start')), findsNothing);
+      expect(_text(tester, 'card_name'), 'Grandmaster');
+      expect(find.byKey(const ValueKey('card_dialog')), findsOneWidget);
+      expect(find.byKey(const ValueKey('card_tip')), findsOneWidget);
+      expect(find.byKey(const ValueKey('card_start')), findsOneWidget);
+      expect(find.byKey(const ValueKey('card_soon_text')), findsNothing);
       expect(find.byKey(const ValueKey('card_locked_text')), findsNothing);
     });
   });

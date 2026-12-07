@@ -6,6 +6,8 @@
 /// tidak ada angka desimal di berkas ini. Ukuran tata letak ada di `runner_stage.dart`.
 library;
 
+import '../../core/level/remix_mode.dart';
+
 /// Jumlah jalur tiap step (indeks = step - 1).
 const List<int> runnerLanes = [3, 4, 5];
 
@@ -36,26 +38,36 @@ const List<List<int>> runnerKindWeights = [
 ];
 
 /// Jumlah jalur pada [step] (1..3); di luar rentang dipotong ke ujung.
-int runnerLanesOf(int step) => runnerLanes[_index(step)];
+int runnerLanesOf(int step) => RemixMode.active ? runnerRemixLanes : runnerLanes[_index(step)];
 
 /// Jumlah baris rintangan pada [step].
-int runnerRowsOf(int step) => runnerRows[_index(step)];
+int runnerRowsOf(int step) => RemixMode.active ? runnerRemixRows : runnerRows[_index(step)];
 
 /// Kecepatan tampilan awal dan akhir pada [step].
-int runnerSpeedStartOf(int step) => runnerSpeedStart[_index(step)];
-int runnerSpeedEndOf(int step) => runnerSpeedEnd[_index(step)];
+int runnerSpeedStartOf(int step) => RemixMode.active ? runnerRemixSpeedStart : runnerSpeedStart[_index(step)];
+int runnerSpeedEndOf(int step) => RemixMode.active ? runnerRemixSpeedEnd : runnerSpeedEnd[_index(step)];
 
 /// Jarak waktu minimum antar baris (ms) pada [step].
-int runnerMinGapMsOf(int step) => runnerMinGapMs[_index(step)];
+int runnerMinGapMsOf(int step) => RemixMode.active ? runnerRemixMinGapMs : runnerMinGapMs[_index(step)];
 
 /// Nyawa awal pada [step].
-int runnerLivesOf(int step) => runnerLives[_index(step)];
+int runnerLivesOf(int step) => RemixMode.active ? runnerRemixLives : runnerLives[_index(step)];
 
 /// Pergeseran jalur terjauh antar baris pada [step].
-int runnerMaxShiftOf(int step) => runnerMaxShift[_index(step)];
+int runnerMaxShiftOf(int step) => RemixMode.active ? runnerRemixMaxShift : runnerMaxShift[_index(step)];
 
 /// Bobot jenis baris pada [step].
-List<int> runnerWeightsOf(int step) => runnerKindWeights[_index(step)];
+List<int> runnerWeightsOf(int step) => RemixMode.active ? runnerRemixWeights : runnerKindWeights[_index(step)];
+
+/// Tuning Remix: lima jalur dan rintangan seperti Step 3, tetapi hanya 14 baris.
+const int runnerRemixLanes = 5;
+const int runnerRemixRows = 14;
+const int runnerRemixSpeedStart = 12;
+const int runnerRemixSpeedEnd = 16;
+const int runnerRemixMinGapMs = 800;
+const int runnerRemixLives = 2;
+const int runnerRemixMaxShift = 2;
+const List<int> runnerRemixWeights = [15, 10, 15, 15, 15, 10, 20];
 
 /// Jumlah jalur terbanyak (Step 3).
 const int runnerMaxLanes = 5;

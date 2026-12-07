@@ -32,7 +32,21 @@ class AppText {
   static String nodeSemantics(String name, int stars, String difficulty) =>
       '$name, $stars dari 3 bintang, $difficulty';
   static String finalLockedSemantics(int needed) => 'Lawan terakhir, terkunci, butuh $needed bintang';
-  static const finalSemantics = 'Lawan terakhir, segera hadir';
+  static String finalSemantics(int stars) => 'Grandmaster, lawan terakhir, bonus $stars dari 3 bintang';
+
+  // Remix Grandmaster
+  static String remixTitle(int index, int total) => 'Remix $index/$total';
+  static const remixPass = 'Lulus!';
+  static const remixFail = 'Gagal';
+  static String remixNext(String name) => 'Berikutnya: $name';
+  static const remixDone = 'Remix selesai';
+  static String remixSummary(int clears, int total) => 'Lulus $clears dari $total remix';
+  static const remixLines = <String>[
+    'Belum waktunya, penantang.',
+    'Lumayan. Tapi tahta ini belum milikmu.',
+    'Hebat. Tinggal selangkah lagi.',
+    'Mustahil... Tahta ini sekarang milikmu.',
+  ];
 
   // Pause & hasil
   static const paused = 'Jeda';

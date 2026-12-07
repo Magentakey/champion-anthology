@@ -61,7 +61,8 @@ void main() {
       final finals = levelRegistry.where((l) => l.isFinal).toList();
       expect(finals, hasLength(1));
       expect(finals.single.id, MapConfig.finalId);
-      expect(finals.single.available, isFalse);
+      expect(finals.single.available, isTrue);
+      expect(finals.single.isRemix, isTrue);
       expect(MapProgress.regularCount(), 9);
     });
 
@@ -100,7 +101,7 @@ void main() {
         'rhythm': 'Rhea',
         'memory': 'Mira',
         'runner': 'Dash',
-        'final': '???',
+        'final': 'Master',
       };
       names.forEach((id, name) {
         expect(levelById(id)!.shortName, name, reason: id);

@@ -4,7 +4,7 @@
 Menulis ke assets/images/map/:
   bg_0.png, bg_1.png, bg_2.png (720x1080 masing-masing = kisi 240x360 x3; disusun vertikal menjadi peta 240x1080),
   node_frame.png dan node_frame_locked.png (40x40, tengahnya 32x32 transparan untuk potret),
-  node_<id>.png (32x32, potret kepala boss) dan node_final.png (siluet tanda tanya),
+  node_<id>.png (32x32, potret kepala boss) dan node_final.png (Grandmaster bertopeng),
   decor_<id>.png (48x48) dan decor_final.png (64x64 kastil).
 Potret diambil dari sprite boss yang sudah ada (assets/images/<id>/boss_idle.png diturunkan 8x tanpa interpolasi),
 jadi identik dengan karakter di level; jalankan pixel_bosses.py lebih dulu bila sprite boss berubah.
@@ -194,24 +194,31 @@ def portrait(boss_id):
     return sc
 
 
-QUESTION = [
-    '.XXX.',
-    'X...X',
-    '....X',
-    '...X.',
-    '..X..',
-    '.....',
-    '..X..',
-]
-
-
 def final_portrait():
+    """Grandmaster: sosok berjubah ungu tua dengan topeng putih bercelah mata dan mahkota emas."""
     sc = ps.Scene(32, 32)
-    sc.rect(0, 0, 32, 32, C(50, 44, 80))
-    for ry, row in enumerate(QUESTION):
-        for rx, ch in enumerate(row):
-            if ch == 'X':
-                sc.rect(8 + rx * 3, 5 + ry * 3, 11 + rx * 3, 8 + ry * 3, C(190, 180, 220))
+    sc.rect(0, 0, 32, 32, C(40, 32, 70))
+    for y in range(0, 32, 4):  # sorot samar di belakang kepala
+        sc.rect(0, y, 32, y + 2, C(48, 38, 82))
+    robe, robe_d, robe_l = C(70, 46, 112), C(46, 30, 78), C(110, 76, 170)
+    sc.poly([(2, 32), (6, 22), (11, 19), (21, 19), (26, 22), (30, 32)], robe)  # bahu dan jubah
+    sc.rect(2, 28, 30, 32, robe_d)
+    sc.rect(14, 24, 18, 32, robe_l)  # lipatan tengah
+    sc.ell(16, 13, 9, 10, robe_d)  # tudung
+    sc.ell(16, 14, 7, 8, C(246, 240, 226))  # topeng
+    sc.rect(9, 18, 23, 22, C(246, 240, 226))
+    sc.rect(10, 12, 14, 14, BLACK)  # celah mata
+    sc.rect(18, 12, 22, 14, BLACK)
+    sc.set(11, 12, C(255, 80, 96))
+    sc.set(19, 12, C(255, 80, 96))
+    sc.rect(15, 15, 17, 18, C(206, 198, 184))  # batas hidung
+    sc.rect(12, 19, 20, 20, C(206, 198, 184))  # garis mulut
+    sc.rect(9, 7, 23, 9, GOLD)  # mahkota
+    for x in (9, 13, 17, 21):
+        sc.rect(x, 4, x + 3, 7, GOLD)
+    sc.set(15, 8, RED)
+    sc.set(10, 8, RED)
+    sc.set(21, 8, RED)
     return sc
 
 

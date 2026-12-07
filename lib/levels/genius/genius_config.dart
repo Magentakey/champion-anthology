@@ -1,3 +1,4 @@
+import '../../core/level/remix_mode.dart';
 import 'genius_models.dart';
 
 /// Tuning kesulitan: ubah angka di sini saja.
@@ -6,6 +7,12 @@ const geniusSteps = <StepConfig>[
   StepConfig(targetCorrect: 4, secondsPerQuestion: 9, lives: 3), // Step 2 - Sedang
   StepConfig(targetCorrect: 5, secondsPerQuestion: 7, lives: 2), // Step 3 - Sulit
 ];
+
+/// Tuning Remix: tingkat Step 3 (pengecoh sulit, waktu ketat), tetapi hanya tiga soal dan satu nyawa.
+const geniusRemixStep = StepConfig(targetCorrect: 3, secondsPerQuestion: 7, lives: 1);
+
+/// Konfigurasi aktif untuk [step] (1..3), atau tuning Remix saat mode Remix menyala.
+StepConfig geniusStepConfig(int step) => RemixMode.active ? geniusRemixStep : geniusSteps[step - 1];
 
 const stepLabels = <String>['Mudah', 'Sedang', 'Sulit'];
 

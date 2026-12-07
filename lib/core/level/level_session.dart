@@ -7,7 +7,10 @@ enum SessionState { playing, paused, finished }
 /// Satu kali percobaan level (Step 1 -> 3 dalam satu sesi, tanpa ulang dari awal).
 /// Level (game Flame) hanya melapor [winStep] / [loseStep]; sisanya diurus di sini.
 class LevelSession extends ChangeNotifier {
-  int _step = 1;
+  /// [startStep] > 1 dipakai Remix: game langsung mulai di Step itu (menang = selesai, kalah = selesai).
+  LevelSession({int startStep = 1}) : _step = startStep;
+
+  int _step;
   int _stepsWon = 0;
   SessionState _state = SessionState.playing;
 

@@ -118,7 +118,7 @@ class MazeGame extends LevelGame with KeyboardEvents {
   // ---------------- alur step ----------------
   @override
   void startStep(int step) {
-    _config = mazeSteps[step - 1];
+    _config = mazeStepConfig(step);
     final grid = MazeGrid.generate(_config.cols, _config.rows, _rng);
     _runner = MazeRunner(grid);
     _maze.setGrid(grid);

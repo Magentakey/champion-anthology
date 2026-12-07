@@ -39,9 +39,9 @@ void main() {
     }
   });
 
-  test('pubspec mendaftarkan folder peta dan versi 1.11.0+12', () {
+  test('pubspec mendaftarkan folder peta dan versi 1.12.0+13', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('assets/images/map/'));
-    expect(RegExp(r'^version:\s*1\.11\.0\+12\s*$', multiLine: true).hasMatch(pubspec), isTrue);
+    expect(RegExp(r'^version:\s*1\.12\.0\+13\s*$', multiLine: true).hasMatch(pubspec), isTrue);
   });
 }

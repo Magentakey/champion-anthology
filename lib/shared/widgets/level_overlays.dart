@@ -162,3 +162,163 @@ class ResultOverlay extends StatelessWidget {
     );
   }
 }
+
+/// Deretan titik hasil Remix: hijau = lulus, merah = gagal, abu-abu = belum dimainkan.
+class RemixDots extends StatelessWidget {
+  const RemixDots({super.key, required this.results, required this.total, required this.unit});
+
+  final List<bool> results;
+  final int total;
+  final double unit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 3 * unit,
+      children: [
+        for (var i = 0; i < total; i++)
+          Container(
+            key: ValueKey('remix_dot_$i'),
+            width: 8 * unit,
+            height: 8 * unit,
+            color: i >= results.length
+                ? const Color(0xFF50466E)
+                : (results[i] ? const Color(0xFF5CF2A0) : const Color(0xFFE0485A)),
+          ),
+      ],
+    );
+  }
+}
+
+/// Jeda singkat antar-remix: hasil remix barusan dan lawan berikutnya.
+class RemixBetweenOverlay extends StatelessWidget {
+  const RemixBetweenOverlay({
+    super.key,
+    required this.index,
+    required this.total,
+    required this.passed,
+    required this.results,
+    this.nextName,
+  });
+
+  final int index;
+  final int total;
+  final bool passed;
+  final List<bool> results;
+  final String? nextName;
+
+  @override
+  Widget build(BuildContext context) {
+    final u = PixelUi.overlayUnit(context);
+    return _Scrim(
+      unit: u,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            AppText.remixTitle(index, total),
+            style: PixelUi.text(u, color: PixelUi.lavender),
+          ),
+          SizedBox(height: 6 * u),
+          Text(
+            passed ? AppText.remixPass : AppText.remixFail,
+            key: const ValueKey('remix_between_result'),
+            style: PixelUi.text(
+              u,
+              scale: 3,
+              color: passed ? PixelUi.gold : PixelUi.cream,
+              outline: passed ? PixelUi.goldOutline : PixelUi.outline,
+              shadow: PixelUi.dark,
+            ),
+          ),
+          SizedBox(height: 8 * u),
+          RemixDots(results: results, total: total, unit: u),
+          if (nextName != null) ...[
+            SizedBox(height: 8 * u),
+            Text(AppText.remixNext(nextName!), style: PixelUi.text(u, color: PixelUi.cream)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Hasil akhir Remix: bintang bonus, jumlah remix lulus, dan kalimat Grandmaster.
+class RemixResultOverlay extends StatelessWidget {
+  const RemixResultOverlay({
+    super.key,
+    required this.stars,
+    required this.clears,
+    required this.total,
+    required this.results,
+    required this.message,
+    required this.onRestart,
+    required this.onExit,
+  });
+
+  final int stars;
+  final int clears;
+  final int total;
+  final List<bool> results;
+  final String message;
+  final VoidCallback onRestart;
+  final VoidCallback onExit;
+
+  @override
+  Widget build(BuildContext context) {
+    final u = PixelUi.overlayUnit(context);
+    final perfect = stars >= 3;
+    return _Scrim(
+      unit: u,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              perfect ? AppText.perfectClear : AppText.remixDone,
+              key: const ValueKey('remix_result_title'),
+              style: PixelUi.text(
+                u,
+                scale: perfect ? 3 : 2,
+                color: perfect ? PixelUi.gold : PixelUi.cream,
+                outline: perfect ? PixelUi.goldOutline : PixelUi.outline,
+                shadow: PixelUi.dark,
+              ),
+            ),
+          ),
+          SizedBox(height: 8 * u),
+          StarRow(stars: stars, size: 22 * u),
+          SizedBox(height: 6 * u),
+          Text(
+            AppText.remixSummary(clears, total),
+            key: const ValueKey('remix_summary'),
+            style: PixelUi.text(u, color: PixelUi.lavender),
+          ),
+          SizedBox(height: 6 * u),
+          RemixDots(results: results, total: total, unit: u),
+          SizedBox(height: 8 * u),
+          PixelFrame(
+            unit: u,
+            fill: PixelUi.paper,
+            padding: EdgeInsets.all(6 * u),
+            child: SizedBox(
+              width: double.infinity,
+              child: Text(
+                'Grandmaster:\n"$message"',
+                key: const ValueKey('remix_message'),
+                textAlign: TextAlign.center,
+                style: PixelUi.text(u, color: PixelUi.ink, height: 1.2),
+              ),
+            ),
+          ),
+          SizedBox(height: 10 * u),
+          PixelButton(label: AppText.restart, onPressed: onRestart, wide: true, unit: u),
+          SizedBox(height: 6 * u),
+          PixelButton(label: AppText.toLevelSelect, onPressed: onExit, wide: true, secondary: true, unit: u),
+        ],
+      ),
+    );
+  }
+}

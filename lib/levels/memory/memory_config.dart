@@ -6,6 +6,8 @@
 /// adalah porsi nyala pad (0,7). Ukuran tata letak ada di `memory_stage.dart`.
 library;
 
+import '../../core/level/remix_mode.dart';
+
 /// Jumlah pad tiap step (indeks = step - 1): kisi 2x2, 3x2, dan 3x3.
 const List<int> memoryPadCount = [4, 6, 9];
 
@@ -28,6 +30,16 @@ const List<int> memoryInputTimeoutMs = [5000, 4000, 3000];
 const List<int> memoryGridColumns = [2, 3, 3];
 const List<int> memoryGridRows = [2, 2, 3];
 
+/// Tuning Remix: kisi 3x3 dan tempo cepat seperti Step 3, tetapi hanya dua ronde (urutan 5 lalu 6 simbol).
+const int memoryRemixPads = 9;
+const int memoryRemixStartLength = 5;
+const int memoryRemixRounds = 2;
+const int memoryRemixShowMs = 420;
+const int memoryRemixLives = 2;
+const int memoryRemixTimeoutMs = 3000;
+const int memoryRemixColumns = 3;
+const int memoryRemixRows = 3;
+
 /// Batas angka yang sama berturut-turut pada urutan: dua boleh, tiga dilarang.
 const int memoryMaxRepeat = 2;
 
@@ -35,26 +47,26 @@ const int memoryMaxRepeat = 2;
 const int memoryMaxPads = 9;
 
 /// Jumlah pad pada [step] (1..3); di luar rentang dipotong ke ujung.
-int memoryPadsOf(int step) => memoryPadCount[_index(step)];
+int memoryPadsOf(int step) => RemixMode.active ? memoryRemixPads : memoryPadCount[_index(step)];
 
 /// Panjang urutan ronde pertama pada [step].
-int memoryStartLengthOf(int step) => memoryStartLength[_index(step)];
+int memoryStartLengthOf(int step) => RemixMode.active ? memoryRemixStartLength : memoryStartLength[_index(step)];
 
 /// Jumlah ronde pada [step].
-int memoryRoundsOf(int step) => memoryRounds[_index(step)];
+int memoryRoundsOf(int step) => RemixMode.active ? memoryRemixRounds : memoryRounds[_index(step)];
 
 /// Tempo tayang per simbol (ms) pada [step].
-int memoryShowMsOf(int step) => memoryShowMs[_index(step)];
+int memoryShowMsOf(int step) => RemixMode.active ? memoryRemixShowMs : memoryShowMs[_index(step)];
 
 /// Nyawa awal pada [step].
-int memoryLivesOf(int step) => memoryLives[_index(step)];
+int memoryLivesOf(int step) => RemixMode.active ? memoryRemixLives : memoryLives[_index(step)];
 
 /// Batas waktu antar-ketukan (ms) pada [step].
-int memoryTimeoutMsOf(int step) => memoryInputTimeoutMs[_index(step)];
+int memoryTimeoutMsOf(int step) => RemixMode.active ? memoryRemixTimeoutMs : memoryInputTimeoutMs[_index(step)];
 
 /// Kolom dan baris kisi pad pada [step].
-int memoryColumnsOf(int step) => memoryGridColumns[_index(step)];
-int memoryRowsOf(int step) => memoryGridRows[_index(step)];
+int memoryColumnsOf(int step) => RemixMode.active ? memoryRemixColumns : memoryGridColumns[_index(step)];
+int memoryRowsOf(int step) => RemixMode.active ? memoryRemixRows : memoryGridRows[_index(step)];
 
 /// Panjang urutan pada ronde [round] (mulai 1) di [step]: panjang awal + ronde - 1.
 int memoryLengthOf(int step, int round) => memoryStartLengthOf(step) + round.clamp(1, memoryRoundsOf(step)).toInt() - 1;

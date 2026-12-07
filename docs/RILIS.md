@@ -17,7 +17,10 @@ Daftar cek singkat di HP:
 - Peta: semua sembilan lawan bisa diketuk dan kartunya terbuka (nama, bintang, kesulitan, ucapan, cara main, Mulai); ketuk area gelap, Tutup, atau tombol Kembali menutup kartu dulu.
 - Peta: bintang tiap node dan total di bilah atas cocok dengan hasil bermain; node tanpa bintang berdenyut beberapa kali lalu diam.
 - Peta: membuka peta kembali ke lawan yang terakhir dimainkan; gulir mulus tanpa teks terpotong di layar kecil.
-- Node ???: terkunci di bawah 20 bintang (kartu menampilkan kekurangan bintang), di 20 bintang kartunya menampilkan "Segera hadir" tanpa tombol Mulai.
+- Node Grandmaster: terkunci di bawah 20 bintang (kartu menampilkan kekurangan bintang); di 20 bintang kartunya punya tombol Mulai.
+- Remix: sembilan minigame muncul sekali tiap putaran dalam urutan acak; tiap remix singkat; gagal tetap lanjut; jeda antar-remix menampilkan hasil; hasil akhir menampilkan bintang bonus (1-3 lulus = 1, 4-6 = 2, 7-9 = 3).
+- Remix: layar fight berpindah ke landscape lalu kembali ke potret pada remix berikutnya; tombol Kembali dan Jeda berfungsi di tiap remix; Ulangi memulai putaran baru.
+- Bintang bonus ikut total di bilah atas; angka berwarna neon bila melebihi maksimum (mis. 30/27).
 - Pasang di atas versi lama: bintang lama tetap terbaca.
 - Level 1 sampai 9 bisa dimainkan sampai menang dan kalah; jeda, Ulangi, dan Keluar bekerja.
 - Suara (SFX dan musik) dan getar masuk akal; tombol suara di jeda bekerja.

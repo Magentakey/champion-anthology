@@ -1,3 +1,5 @@
+import '../../core/level/remix_mode.dart';
+
 /// Tuning kesulitan Level 3: ubah angka di sini saja.
 /// Perbedaan antar step hanya ukuran labirin dan waktu (tanpa jebakan atau kabut).
 class MazeStepConfig {
@@ -15,6 +17,12 @@ const mazeSteps = <MazeStepConfig>[
   MazeStepConfig(cols: 11, rows: 9, seconds: 55), // Step 2 - Sedang
   MazeStepConfig(cols: 15, rows: 12, seconds: 80), // Step 3 - Sulit
 ];
+
+/// Tuning Remix: labirin kecil dengan waktu ketat.
+const mazeRemixStep = MazeStepConfig(cols: 9, rows: 8, seconds: 30);
+
+/// Konfigurasi aktif untuk [step] (1..3), atau tuning Remix saat mode Remix menyala.
+MazeStepConfig mazeStepConfig(int step) => RemixMode.active ? mazeRemixStep : mazeSteps[step - 1];
 
 const mazeStepLabels = <String>['Mudah', 'Sedang', 'Sulit'];
 

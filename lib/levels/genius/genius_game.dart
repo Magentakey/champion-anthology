@@ -117,7 +117,7 @@ class GeniusGame extends LevelGame {
 
   @override
   void startStep(int step) {
-    _config = geniusSteps[step - 1];
+    _config = geniusStepConfig(step);
     _pool = List.of(_bank.forStep(step))..shuffle(_rng);
     _lastCategory = null;
     _correct = 0;

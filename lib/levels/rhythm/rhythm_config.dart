@@ -6,6 +6,8 @@
 /// dan nilai setengah untuk GOOD (0,5); ukuran tata letak ada di `rhythm_stage.dart`.
 library;
 
+import '../../core/level/remix_mode.dart';
+
 /// Jumlah jalur (dan pad) not.
 const int rhythmLaneCount = 4;
 
@@ -37,17 +39,31 @@ const List<String> rhythmSongFiles = ['rhythm_step1.wav', 'rhythm_step2.wav', 'r
 /// Seed generator not tiap step (indeks = step - 1). Mengubah seed mengubah susunan not.
 const List<int> rhythmSeeds = [7101, 7202, 7303];
 
+/// Tuning Remix: tempo dan kerapatan Step 3 (ambang lulus 78%), tetapi lagunya hanya 6 bar. Lagu pengiring tetap
+/// berkas Step 3 dan berhenti sendiri saat remix selesai.
+const int rhythmRemixBpm = 128;
+const int rhythmRemixBars = 6;
+const int rhythmRemixNoteCount = 20;
+const int rhythmRemixDoubleCount = 3;
+const int rhythmRemixSeed = 7404;
+
+/// Jumlah pasangan not bersamaan pada [step].
+int rhythmDoublesOf(int step) => RemixMode.active ? rhythmRemixDoubleCount : rhythmDoubleCount[_index(step)];
+
+/// Seed generator not pada [step].
+int rhythmSeedOf(int step) => RemixMode.active ? rhythmRemixSeed : rhythmSeeds[_index(step)];
+
 /// Tempo (ketukan per menit) pada [step] (1..3); di luar rentang dipotong ke ujung.
-int rhythmBpmOf(int step) => rhythmBpm[_index(step)];
+int rhythmBpmOf(int step) => RemixMode.active ? rhythmRemixBpm : rhythmBpm[_index(step)];
 
 /// Panjang lagu dalam bar pada [step].
-int rhythmBarsOf(int step) => rhythmBars[_index(step)];
+int rhythmBarsOf(int step) => RemixMode.active ? rhythmRemixBars : rhythmBars[_index(step)];
 
 /// Jumlah not pada [step].
-int rhythmNoteCountOf(int step) => rhythmNoteCount[_index(step)];
+int rhythmNoteCountOf(int step) => RemixMode.active ? rhythmRemixNoteCount : rhythmNoteCount[_index(step)];
 
 /// Ambang lulus (0..1) pada [step].
-double rhythmThresholdOf(int step) => rhythmPassThreshold[_index(step)];
+double rhythmThresholdOf(int step) => RemixMode.active ? rhythmPassThreshold.last : rhythmPassThreshold[_index(step)];
 
 /// Ambang lulus dalam persen bulat (60, 70, atau 78), dipakai untuk label di layar.
 int rhythmThresholdPercent(int step) => (rhythmThresholdOf(step) * 100).round();

@@ -34,6 +34,9 @@ class LevelDefinition {
   /// Node lawan terakhir: terbuka lewat total bintang, tidak dihitung dalam bintang maksimum.
   final bool isFinal;
 
+  /// Lawan Remix (Grandmaster): permainannya dirangkai dari minigame lain oleh layar Remix, bukan satu [createGame].
+  final bool isRemix;
+
   const LevelDefinition({
     required this.id,
     required this.number,
@@ -46,9 +49,10 @@ class LevelDefinition {
     this.blurb,
     this.difficulty = LevelDifficulty.medium,
     this.isFinal = false,
+    this.isRemix = false,
   });
 
-  bool get available => createGame != null;
+  bool get available => createGame != null || isRemix;
 
   /// Nama untuk pil node di peta.
   String get shortName => mapName ?? bossName;

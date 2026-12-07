@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show Offset;
 
+import '../../core/level/remix_mode.dart';
 import 'attacks.dart';
 import 'fight_config.dart';
 import 'fighter_body.dart';
@@ -104,6 +105,8 @@ class FightArena {
     rock.hpFloor = FightStats.rockFloorHp(step);
     rock.speedScale = stats.speedScale;
     rock.hurtScale = stats.hurtScale;
+    // Remix: langsung ke fase terakhir dengan sisa sepertiga HP Rock, jadi pertarungannya singkat.
+    if (RemixMode.active && step >= 3) rock.hp = FightStats.rockMaxHp * fightPhases[1].hpFloor;
   }
 
   void clearKnives() => knives.clear();

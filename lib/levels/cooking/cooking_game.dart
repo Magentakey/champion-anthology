@@ -133,7 +133,7 @@ class CookingGame extends LevelGame {
   // ---------------- alur step ----------------
   @override
   void startStep(int step) {
-    _config = cookingSteps[step - 1];
+    _config = cookingStepConfig(step);
     final (newOrder, trayIds) = OrderFactory.create(
       _rng,
       count: _config.ingredients,

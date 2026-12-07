@@ -1,3 +1,5 @@
+import '../../core/level/remix_mode.dart';
+
 // Tuning kesulitan Level 4: ubah angka di sini saja.
 // Step 1..3 berbeda pada jumlah bahan, pengecoh, dan seberapa ketat tiap cooking check.
 
@@ -97,6 +99,19 @@ const cookingSteps = <CookingStepConfig>[
     fry: FryParams(zoneWidth: 0.16, sweepSpeed: 1.4, hitsNeeded: 3, missesAllowed: 1, maxSeconds: 9),
   ),
 ];
+
+/// Tuning Remix: kekencangan cek masak Step 3, tetapi hanya tiga bahan dan waktu singkat.
+const cookingRemixStep = CookingStepConfig(
+  ingredients: 3,
+  decoys: 2,
+  seconds: 45,
+  chop: ChopParams(tapsNeeded: 14, decayTapsPerSec: 3.0, maxSeconds: 6.5),
+  boil: BoilParams(zoneLow: 0.48, zoneHigh: 0.64, holdSeconds: 3.0, riseRate: 0.65, fallRate: 0.45, maxSeconds: 9),
+  fry: FryParams(zoneWidth: 0.16, sweepSpeed: 1.4, hitsNeeded: 3, missesAllowed: 1, maxSeconds: 9),
+);
+
+/// Konfigurasi aktif untuk [step] (1..3), atau tuning Remix saat mode Remix menyala.
+CookingStepConfig cookingStepConfig(int step) => RemixMode.active ? cookingRemixStep : cookingSteps[step - 1];
 
 const cookingStepLabels = <String>['Mudah', 'Sedang', 'Sulit'];
 

@@ -51,12 +51,15 @@ void main() {
     }
   });
 
-  test('node terakhir belum punya permainan sehingga isUnlocked selalu false', () async {
+  test('node terakhir (Grandmaster) punya permainan Remix sehingga tersedia', () async {
     final (container, _) = await makeContainer({for (final l in levelRegistry) 'stars_${l.id}': 3});
     final notifier = container.read(progressProvider.notifier);
 
-    expect(levelById(MapConfig.finalId)!.available, isFalse);
-    expect(notifier.isUnlocked(levelById(MapConfig.finalId)!), isFalse);
+    final level = levelById(MapConfig.finalId)!;
+    expect(level.available, isTrue);
+    expect(level.isRemix, isTrue);
+    expect(level.createGame, isNull);
+    expect(notifier.isUnlocked(level), isTrue);
   });
 
   test('progres lama (kunci stars_<id>) tetap terbaca sesudah kunci berantai dihapus', () async {

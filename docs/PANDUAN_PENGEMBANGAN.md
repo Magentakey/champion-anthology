@@ -250,3 +250,13 @@ Peta (`lib/screens/map/`) membaca daftar lawan dari `levelRegistry` dan posisiny
 5. **Ambang node `???`**: `MapConfig.finalStarsRequired` (kini 20 dari 27). Ubah bersama tes `map_progress_test`.
 
 Progres lama aman: kunci simpanan `stars_<id>` tidak berubah, dan peta tidak lagi mengunci lawan berdasarkan lawan sebelumnya.
+
+## Remix Grandmaster
+
+Lawan terakhir (`final`, `isRemix: true`) dimainkan oleh `RemixScreen`, bukan `GameplayScreen`.
+
+- Peserta: semua lawan non-final yang punya `createGame` (`RemixScreen.participants()`), urutan diacak tiap putaran.
+- Tiap remix membuat game lama dengan `LevelSession(startStep: 3)`. Menang Step 3 = lulus, kalah = gagal; keduanya langsung menyelesaikan sesi.
+- Untuk memendekkan permainan, tiap konfigurasi punya tuning Remix yang aktif hanya saat `RemixMode.active == true`. Pola: konstanta `*Remix*` di berkas `*_config.dart` ditambah pemilih (`geniusStepConfig`, `runnerRowsOf`, dst.) yang memeriksa penanda. Tabel Step 1-3 jangan diubah demi Remix.
+- Menambah minigame baru ke Remix: (1) tambahkan tuning Remix di konfigurasinya, (2) pastikan game membaca konfigurasi lewat pemilih itu, (3) tes `test/core/remix_test.dart` ikut diperbarui.
+- Bintang: `RemixScore.starsFor(lulus)`; disimpan di `stars_final` dan dihitung sebagai bonus (`MapProgress.bonusStars`), tidak masuk `totalStars` maupun syarat 20 bintang.

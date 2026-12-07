@@ -16,7 +16,7 @@ Game mobile (Android) bergenre **minigame anthology dengan alur cerita**. Karakt
 | 8 | Mira the Memory Keeper (game memori: ulangi urutan pad yang menyala; 4/6/9 pad, 5/6/7 ronde, urutan bertambah tiap ronde) | Selesai, bisa dimainkan |
 | 9 | Dash the Sprinter (game lari: geser kiri/kanan pindah jalur, atas melompat, bawah merunduk; 3/4/5 jalur, 30/40/50 rintangan) | Selesai, bisa dimainkan |
 
-Versi terbaru: **1.11.0** (peta pilih lawan menggantikan pilih level). Riwayat perubahan ada di [`CHANGELOG.md`](CHANGELOG.md).
+Versi terbaru: **1.12.0** (lawan terakhir Grandmaster: sembilan remix acak). Riwayat perubahan ada di [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Unduh dan pasang
 
@@ -26,7 +26,7 @@ APK terbaru ada di halaman **Releases** repositori ini. Setelah mengunduh, izink
 
 - Setiap kali menekan **Main**, cerita pembuka tampil dulu (bisa dilewati dengan tombol Lewati).
 - Setelah cerita, kamu masuk ke **peta**: satu jalur menggulir ke bawah dengan sembilan lawan. Semua lawan bisa dipilih kapan saja dan dalam urutan bebas. Ketuk lawan untuk membuka kartunya (nama, bintang, kesulitan, ucapan boss, cara main), lalu tekan Mulai. Peta kembali ke lawan yang terakhir kamu mainkan.
-- Node **???** di ujung peta terbuka setelah total 20 dari 27 bintang; permainannya belum tersedia (kartu menampilkan "Segera hadir").
+- Node **Grandmaster** (bertopeng, tanpa nama) di ujung peta terbuka setelah total 20 dari 27 bintang. Permainannya Remix: kesembilan minigame lawan dimainkan sekali tiap putaran dalam urutan acak, semuanya di tingkat tersulit tetapi singkat. Gagal di satu remix tetap lanjut ke berikutnya. Tiap kelipatan tiga remix lulus memberi satu bintang bonus (1-3 lulus = 1, 4-6 = 2, 7-9 = 3); bonus tidak ikut syarat 20 bintang dan membuat total di bilah atas bisa melebihi 27 (mis. 30/27, berwarna neon).
 - Setiap level terdiri dari **3 step berurutan** (Mudah → Sedang → Sulit) yang dimainkan langsung dalam satu sesi, tanpa kembali ke menu.
 - Jawab soal sebelum waktu habis. Jawaban salah atau terlambat mengurangi nyawa; nyawa habis berarti kalah.
 - Bintang sama dengan jumlah step yang berhasil dimenangkan:

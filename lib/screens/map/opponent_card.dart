@@ -80,7 +80,7 @@ class OpponentCard extends StatelessWidget {
                       style: PixelUi.text(u, scale: nameScale, color: PixelUi.gold, outline: PixelUi.goldOutline),
                     ),
                     SizedBox(height: 4 * u),
-                    if (!level.isFinal) StarRow(stars: stars, size: 9 * u),
+                    StarRow(stars: stars, size: 9 * u),
                     SizedBox(height: 4 * u),
                     _difficulty(u),
                   ],
