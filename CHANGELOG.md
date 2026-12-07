@@ -2,6 +2,33 @@
 
 Format versi mengikuti `pubspec.yaml` (`nama+nomorBuild`). Tag rilis: `v<nama>`.
 
+## [1.11.0] - 2026-12-07
+
+### Ditambahkan
+- Peta pilih lawan menggantikan layar pilih level: satu peta menggulir ke bawah (240 x 1080 logis) dengan sembilan lawan berjajar zig-zag, jalur pasir putus-putus, dekorasi tiap lawan, dan kastil di ujung.
+- Semua lawan bisa dipilih kapan saja dan dalam urutan bebas; tidak ada lagi kunci "terbuka setelah lawan sebelumnya".
+- Kartu lawan menggantikan layar intro boss: potret, nama, bintang, kesulitan (Mudah/Sedang/Sulit), ucapan boss, cara main, dan tombol Mulai. Tutup lewat tombol Tutup, ketuk area gelap, atau tombol Kembali.
+- Node terakhir `???` terbuka pada total 20 dari 27 bintang. Permainannya belum ada, jadi kartunya menampilkan "Segera hadir"; di bawah 20 bintang kartu menampilkan kekurangan bintang.
+- Bilah atas menampilkan total bintang; peta dibuka pada lawan yang terakhir dimainkan (kunci `last_level`); kunci `save_version` = 2.
+- Aset peta lewat `tools/art/pixel_map.py`: tiga irisan latar, bingkai node, potret 32 x 32 (diturunkan dari sprite boss), dekorasi 48 x 48, kastil 64 x 64.
+
+### Diubah
+- Registri level: tiap lawan punya `mapName`, `blurb`, `difficulty`; ada entri `final` (`isFinal`) tanpa permainan.
+- Rute `/levels` kini membuka peta; rute `/intro/:levelId` dihapus. Tombol Mulai langsung membuka `/play/<id>`.
+- Kunci simpanan bintang `stars_<id>` tidak berubah, jadi progres lama tetap terbaca.
+
+### Dihapus
+- `lib/screens/level_select_screen.dart` dan `lib/screens/boss_intro_screen.dart`; teks `levelSelectTitle`, `finishPreviousLevel`, dan `levelNotFound`.
+
+### Catatan penafsiran rancangan
+- Ambang 20 dari 27 bintang, label kesulitan, dan kalimat cara main tiap lawan adalah nilai awal; setel setelah uji main (`MapConfig.finalStarsRequired`, `difficulty` dan `blurb` di registri).
+- Node `???` tetap menampilkan "Segera hadir" walau sudah terbuka karena belum ada permainannya.
+
+### Teknis
+- Koordinat hanya di `MapConfig.nodes`; jalur digambar `MapPathPainter` tanpa antialias dari tabel itu. Logika murni terpisah: `map_layout.dart` (kotak, jalur, posisi gulir awal) dan `map_progress.dart` (hitungan bintang).
+- Denyut cincin pada node tanpa bintang terbatas 4 siklus agar `pumpAndSettle` di tes selesai.
+- Tes baru di `test/screens/map/`: konfigurasi, tata letak, progres, layar peta (tiga ukuran layar), kartu lawan, dan aset. `progress_test` dan `app_flow_test` disesuaikan; asersi versi di tes runner diganti pemeriksaan format.
+
 ## [1.10.0] - 2026-12-07
 
 ### Ditambahkan
