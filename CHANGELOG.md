@@ -2,6 +2,29 @@
 
 Format versi mengikuti `pubspec.yaml` (`nama+nomorBuild`). Tag rilis: `v<nama>`.
 
+## [1.12.0] - 2026-12-07
+
+### Ditambahkan
+- Lawan terakhir **Grandmaster** (gelar saja, bertopeng) menggantikan node `???`: layar Remix (`lib/screens/remix_screen.dart`) memainkan kesembilan minigame lawan reguler, masing-masing sekali per putaran dalam urutan acak, semuanya tingkat Step 3 tetapi singkat (sekitar 10-25 detik).
+- Gagal di satu remix tetap lanjut ke remix berikutnya. Jeda antar-remix menampilkan hasil, deretan titik lulus/gagal, dan lawan berikutnya; hasil akhir menampilkan bintang bonus, jumlah lulus, dan kalimat Grandmaster.
+- Bintang bonus: 1-3 remix lulus = 1 bintang, 4-6 = 2, 7-9 = 3 (`RemixScore`). Disimpan di `stars_final`. Bonus tidak masuk hitungan 27 maupun syarat 20 bintang, tetapi ditambahkan ke total di bilah atas peta; bila melebihi maksimum (mis. 30/27) angkanya berwarna neon.
+- Potret Grandmaster baru (`node_final.png`) lewat `tools/art/pixel_map.py`.
+
+### Diubah
+- `LevelDefinition` punya `isRemix`; entri `final` memakainya sehingga `available` bernilai true. Rute `/play/final` membuka `RemixScreen`.
+- Kartu lawan terakhir memperlihatkan baris bintang, dialog, cara main, dan tombol Mulai. Batas tinggi kartu lawan kini 75% tinggi layar (sebelumnya 220 satuan atau 55%) agar tombol Mulai tidak tergulir keluar.
+- `LevelSession` menerima `startStep` (Remix memulai di Step 3: menang atau kalah langsung selesai).
+- Tiap konfigurasi minigame punya tuning Remix terpisah, aktif hanya selama `RemixMode.active`; tabel Step 1-3 tidak berubah.
+
+### Diperbaiki
+- Pool SFX dibuat malas (saat pertama kali diputar), maksimal 2 pemutar per bunyi, dan hanya enam SFX umum yang dihangatkan saat mulai. Sebelumnya 57 pool dibuat sekaligus di awal sehingga puluhan pemutar media native hidup bersamaan (mulai lambat, dan diduga membuat HP kelas bawah menutup aplikasi sendiri).
+- `_MapNodeState` membuat `AnimationController` secara lazy sehingga dibuat saat `dispose()` pada node tanpa denyut; kini dibuat di `initState`.
+
+### Catatan penafsiran rancangan
+- Nilai tuning Remix (jumlah soal, ukuran labirin, jumlah baris lari, dst.) adalah angka awal; setel setelah uji main di berkas konfigurasi masing-masing (`*Remix*`).
+- Gambler tidak dipendekkan (satu ronde Cangkir Tebak Bola sudah singkat).
+- Mode Remix berupa penanda global (`RemixMode.active`) yang dinyalakan layar Remix dan dimatikan saat layar ditutup.
+
 ## [1.11.0] - 2026-12-07
 
 ### Ditambahkan
