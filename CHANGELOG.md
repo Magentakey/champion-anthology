@@ -2,6 +2,35 @@
 
 Format versi mengikuti `pubspec.yaml` (`nama+nomorBuild`). Tag rilis: `v<nama>`.
 
+## [1.13.2] - 2026-12-08
+
+### Diubah
+- **Remix:** penghitung "Remix n/9" kini pop up yang hilang sendiri setelah 5 detik (`RemixScreen.counterSeconds`) agar tidak menghalangi permainan.
+- **Remix:** jeda antar-remix menyebut gelar game berikutnya (mis. "Fighter", `LevelDefinition.bossTitle`), bukan nama juara.
+- **Kartu Grandmaster:** petunjuk bermain menambahkan bahwa Grandmaster meminjam arena dan permainan para juara, jadi nama tempatnya tetap nama juara.
+
+## [1.13.1] - 2026-12-07
+
+### Diubah
+- **Remix: semua lawan adalah Grandmaster.** Di Remix gambar boss tiap level (idle, shock, laugh, defeat) dan lembar sprite Rock di Level Fight diganti gambar Grandmaster bertopeng; potret dan nama di HUD Fight menjadi MASTER. Penggantian dilakukan di `AssetLoader.load` (`remixPathFor`) saat `RemixMode.active`, jadi kode tiap game tidak berubah. Aset dibuat `tools/art/pixel_remix.py` ke `assets/images/remix/`.
+- **Kredit:** bagian MOST CONTRIBUTING MEMBER diganti **SPECIAL THANKS** (Claude).
+- **Kredit hanya lewat akhir cerita:** tombol Kredit dihapus dari menu utama; layar kredit baru terbuka setelah Remix 3 bintang (tombol Akhir cerita).
+
+### Diperbaiki
+- **Crash audio setelah Remix lalu main level lain (mis. Rhea):** pool SFX yang hidup dibatasi 12 (`AudioService.maxLivePools`, yang paling lama tak dipakai dilepas) dan musik latar dihentikan di antara remix serta saat layar Remix ditutup, agar pemutar media native tidak menumpuk.
+
+## [1.13.0] - 2026-12-07
+
+### Ditambahkan
+- **Akhir cerita:** empat panel pixel art (`assets/images/story/ending_1..4.png`, dibuat `tools/art/pixel_ending.py`) bertata letak sama dengan intro: pemain berhadapan dengan Grandmaster, topengnya retak (wajahnya tetap gelap di balik tudung, identitasnya misteri), ia menyerahkan mahkota, pemain bermahkota. Dibuka dari tombol **Akhir cerita** di layar hasil Remix bila mendapat 3 bintang (dapat diputar ulang kapan saja); rute `/ending`. `StoryboardScreen` kini menerima `panels` dan `nextRoute`.
+- **Kredit:** layar `/credits` bergulir otomatis (`lib/screens/credits_screen.dart`, isi di `credits_data.dart`) dari akhir cerita dan dari tombol **Kredit** di menu utama. Isi: judul game, PROYEK (Kewirausahaan Lanjut - Kelas A, Program Studi Informatika, Institut Teknologi Indonesia), MOST CONTRIBUTING MEMBER (Claude), teknologi, dan terima kasih. Bagian TIM (di antara PROYEK dan MOST CONTRIBUTING MEMBER) memuat nama, NIM, dan peran Developer tiap anggota (`creditTeam`); bagian ini tersembunyi bila daftarnya kosong.
+- `LevelSession.finalStep` dan `remixStepFor`: sesi Remix bisa berakhir di step selain 3.
+
+### Diubah
+- **Remix Gambler** memakai Lempar Koin (Step 2, peluang 50%) alih-alih Cangkir Tebak Bola.
+- **Remix Runner:** rintangan jauh lebih rapat. Pagar dan Palang menutup 4 dari 5 jalur, Peti Tunggal 3, Dua Peti 4, Peti Beruntun 2 jalur; rata-rata hanya sekitar 1-2 celah per baris. Kerapatan diatur lewat konstanta `runnerRemix*` di `runner_config.dart`. Lintasan Step 1-3 biasa tidak berubah.
+- Tes `map_assets_test` tidak lagi mengunci nomor versi tertentu.
+
 ## [1.12.0] - 2026-12-07
 
 ### Ditambahkan
