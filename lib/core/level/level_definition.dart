@@ -3,6 +3,9 @@ import 'level_session.dart';
 
 typedef LevelGameFactory = LevelGame Function(LevelSession session);
 
+/// Label kesulitan untuk peta (hanya saran, bukan kunci).
+enum LevelDifficulty { easy, medium, hard }
+
 /// Data statis satu level. Logika gameplay-nya hidup di folder `lib/levels/<id>/`.
 class LevelDefinition {
   final String id;
@@ -13,11 +16,23 @@ class LevelDefinition {
   /// null = level belum dibuat (tampil terkunci / "segera hadir").
   final LevelGameFactory? createGame;
 
-  /// Gambar boss untuk layar intro (path aset penuh). null = ikon placeholder.
+  /// Gambar boss untuk kartu lawan (path aset penuh). null = ikon placeholder.
   final String? bossImage;
 
-  /// Petunjuk singkat di layar intro (mis. kontrol). null = tidak ada.
+  /// Petunjuk singkat di kartu lawan (mis. kontrol). null = tidak ada.
   final String? tip;
+
+  /// Nama pendek di pil node peta. null = memakai [bossName].
+  final String? mapName;
+
+  /// Satu baris cara main bila [tip] kosong.
+  final String? blurb;
+
+  /// Saran kesulitan di kartu lawan.
+  final LevelDifficulty difficulty;
+
+  /// Node lawan terakhir: terbuka lewat total bintang, tidak dihitung dalam bintang maksimum.
+  final bool isFinal;
 
   const LevelDefinition({
     required this.id,
@@ -27,7 +42,14 @@ class LevelDefinition {
     this.createGame,
     this.bossImage,
     this.tip,
+    this.mapName,
+    this.blurb,
+    this.difficulty = LevelDifficulty.medium,
+    this.isFinal = false,
   });
 
   bool get available => createGame != null;
+
+  /// Nama untuk pil node di peta.
+  String get shortName => mapName ?? bossName;
 }

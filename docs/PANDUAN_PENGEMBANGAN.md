@@ -115,7 +115,7 @@ Ukuran gambar boss sebaiknya persegi (512×512). Semua gambar bisa dibuat ulang 
 
 - **Teks antarmuka** (tombol, judul, pesan): `lib/app/strings.dart`.
 - **Dialog Bob** (ucapan awal step, reaksi benar/salah/waktu habis, kalimat hasil): `lib/levels/genius/genius_dialog.dart`.
-- **Dialog intro boss**: `introDialog` di `lib/levels/level_registry.dart`.
+- **Dialog intro boss**: `introDialog` di `lib/levels/level_registry.dart` (tampil di kartu lawan pada peta).
 - **Cerita**: `lib/screens/story_data.dart` (kalimat panel).
 
 ## 6. Rilis versi baru
@@ -238,3 +238,15 @@ Semua angka ada di `lib/levels/runner/runner_config.dart`:
 Cara kerja: `RunnerRun` adalah mesin tahap murni (banner, hitung mundur, lari, lanjut, hasil, jeda antar step) dengan langkah simulasi tetap 8 ms yang melapor ke `LevelSession` tepat sekali per step. Jika level terasa terlalu sulit atau mudah, ubah `runnerLives[2]`, `runnerSpeedEnd[2]`, atau `runnerMinGapMs[2]` lebih dulu; `runner_simulation_test.dart` menunjukkan dampaknya pada peluang lulus.
 
 Aset dibuat oleh `tools/art/pixel_runner.py` (panggung, ubin, pelari, rintangan, finis, ikon nyawa), boss oleh `pixel_bosses.py`, dan musik serta efek suara oleh `tools/audio/generate_runner_audio.py` (numpy).
+
+## Menambah lawan baru ke peta
+
+Peta (`lib/screens/map/`) membaca daftar lawan dari `levelRegistry` dan posisinya dari `MapConfig.nodes`. Koordinat hanya ditulis di `map_config.dart`; jalur, dekorasi, dan node digambar dari tabel itu.
+
+1. **Registri**: pada entri di `level_registry.dart` isi `mapName` (nama pendek di pil, maksimal 8 huruf), `blurb` (satu baris cara main bila `tip` kosong), dan `difficulty` (`easy`, `medium`, `hard`; hanya label dan titik di kartu).
+2. **Posisi**: tambahkan id ke `MapConfig.order` (sebelum `final`) dan satu entri di `MapConfig.nodes` dengan `center` dan `decor`. Pola zig-zag: x bergantian 72 dan 168, y bertambah 104 per node; dekorasi di sisi seberang pada y yang sama. Tambah `contentHeight` bila node baru melewati batas bawah (node `final` ikut turun).
+3. **Aset**: tambahkan potret dan dekorasi di `tools/art/pixel_map.py` (potret diturunkan dari `assets/images/<id>/boss_idle.png`, atur `PORTRAIT_DY` bila kepala terpotong), lalu jalankan `python tools/art/pixel_map.py`. Bila `contentHeight` berubah, ukuran irisan latar `bg_*.png` ikut berubah.
+4. **Tes**: `map_config_test`, `map_layout_test`, dan `map_assets_test` akan gagal bila id tidak punya posisi, blok saling menimpa, atau ukuran aset salah. Sesuaikan angka di tes (jumlah lawan, bintang maksimum) dengan sengaja.
+5. **Ambang node `???`**: `MapConfig.finalStarsRequired` (kini 20 dari 27). Ubah bersama tes `map_progress_test`.
+
+Progres lama aman: kunci simpanan `stars_<id>` tidak berubah, dan peta tidak lagi mengunci lawan berdasarkan lawan sebelumnya.

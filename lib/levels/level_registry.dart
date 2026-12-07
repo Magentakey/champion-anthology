@@ -27,6 +27,9 @@ const levelRegistry = <LevelDefinition>[
     tip: FightDialog.tip,
     bossImage: 'assets/images/fight/boss_idle.png',
     createGame: createFightGame,
+    mapName: 'Rock',
+    blurb: 'Pertarungan satu lawan satu',
+    difficulty: LevelDifficulty.easy,
   ),
   LevelDefinition(
     id: 'genius',
@@ -35,6 +38,9 @@ const levelRegistry = <LevelDefinition>[
     introDialog: 'Siapa kau?\nBerani menantangku?!\nTahu tempatmu!',
     bossImage: 'assets/images/genius/boss_idle.png',
     createGame: createGeniusGame,
+    mapName: 'Bob',
+    blurb: 'Jawab soal sebelum waktu habis',
+    difficulty: LevelDifficulty.easy,
   ),
   LevelDefinition(
     id: 'maze',
@@ -44,6 +50,9 @@ const levelRegistry = <LevelDefinition>[
     tip: MazeDialog.tip,
     bossImage: 'assets/images/maze/boss_idle.png',
     createGame: createMazeGame,
+    mapName: 'Asep',
+    blurb: 'Cari jalan keluar labirin',
+    difficulty: LevelDifficulty.medium,
   ),
   LevelDefinition(
     id: 'cooking',
@@ -53,6 +62,9 @@ const levelRegistry = <LevelDefinition>[
     tip: CookingDialog.tip,
     bossImage: 'assets/images/cooking/boss_idle.png',
     createGame: createCookingGame,
+    mapName: 'Chef',
+    blurb: 'Masak sesuai pesanan',
+    difficulty: LevelDifficulty.medium,
   ),
   LevelDefinition(
     id: 'archery',
@@ -62,6 +74,9 @@ const levelRegistry = <LevelDefinition>[
     tip: ArcheryDialog.tip,
     bossImage: 'assets/images/archery/boss_idle.png',
     createGame: createArcheryGame,
+    mapName: 'Bima',
+    blurb: 'Bidik dan lepaskan panah',
+    difficulty: LevelDifficulty.hard,
   ),
   LevelDefinition(
     id: 'gambler',
@@ -71,6 +86,9 @@ const levelRegistry = <LevelDefinition>[
     tip: GamblerDialog.tip,
     bossImage: 'assets/images/gambler/boss_idle.png',
     createGame: createGamblerGame,
+    mapName: 'Lexi',
+    blurb: 'Tiga permainan peluang',
+    difficulty: LevelDifficulty.medium,
   ),
   LevelDefinition(
     id: 'rhythm',
@@ -80,6 +98,9 @@ const levelRegistry = <LevelDefinition>[
     tip: RhythmDialog.tip,
     bossImage: 'assets/images/rhythm/boss_idle.png',
     createGame: createRhythmGame,
+    mapName: 'Rhea',
+    blurb: 'Ketuk pad tepat waktu',
+    difficulty: LevelDifficulty.hard,
   ),
   LevelDefinition(
     id: 'memory',
@@ -89,6 +110,9 @@ const levelRegistry = <LevelDefinition>[
     tip: MemoryDialog.tip,
     bossImage: 'assets/images/memory/boss_idle.png',
     createGame: createMemoryGame,
+    mapName: 'Mira',
+    blurb: 'Ulangi urutan pad',
+    difficulty: LevelDifficulty.medium,
   ),
   LevelDefinition(
     id: 'runner',
@@ -98,6 +122,19 @@ const levelRegistry = <LevelDefinition>[
     tip: RunnerDialog.tip,
     bossImage: 'assets/images/runner/boss_idle.png',
     createGame: createRunnerGame,
+    mapName: 'Dash',
+    blurb: 'Lari, hindari rintangan',
+    difficulty: LevelDifficulty.medium,
+  ),
+  LevelDefinition(
+    id: 'final',
+    number: 10,
+    bossName: '???',
+    introDialog: '...',
+    mapName: '???',
+    blurb: 'Lawan terakhir',
+    difficulty: LevelDifficulty.hard,
+    isFinal: true,
   ),
 ];
 

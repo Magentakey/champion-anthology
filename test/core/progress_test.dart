@@ -1,5 +1,7 @@
 import 'package:champion_anthology/core/save/progress_repository.dart';
 import 'package:champion_anthology/levels/level_registry.dart';
+import 'package:champion_anthology/screens/map/map_config.dart';
+import 'package:champion_anthology/screens/map/map_progress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,117 +42,72 @@ void main() {
     expect(container.read(progressProvider)['maze'], 0);
   });
 
-  test('Fight (level 1) selalu terbuka; Bob terbuka setelah Fight punya bintang', () async {
-    final (container, _) = await makeContainer({'stars_fight': 1});
+  test('semua lawan reguler terbuka sejak awal tanpa bintang sama sekali', () async {
+    final (container, _) = await makeContainer();
     final notifier = container.read(progressProvider.notifier);
 
-    expect(notifier.isUnlocked(levelById('fight')!), isTrue);
-    expect(notifier.isUnlocked(levelById('genius')!), isTrue);
-    expect(notifier.isUnlocked(levelById('maze')!), isFalse); // Bob belum punya bintang
+    for (final level in levelRegistry.where((l) => !l.isFinal)) {
+      expect(notifier.isUnlocked(level), isTrue, reason: level.id);
+    }
   });
 
-  test('Asep (level 3) terbuka setelah Bob punya bintang; Cooking menunggu Asep', () async {
-    final (container, _) = await makeContainer({'stars_fight': 1, 'stars_genius': 1});
+  test('node terakhir belum punya permainan sehingga isUnlocked selalu false', () async {
+    final (container, _) = await makeContainer({for (final l in levelRegistry) 'stars_${l.id}': 3});
     final notifier = container.read(progressProvider.notifier);
 
-    expect(notifier.isUnlocked(levelById('maze')!), isTrue);
-    expect(notifier.isUnlocked(levelById('cooking')!), isFalse);
+    expect(levelById(MapConfig.finalId)!.available, isFalse);
+    expect(notifier.isUnlocked(levelById(MapConfig.finalId)!), isFalse);
   });
 
-  test('Cooking Champion (level 4) terbuka setelah Asep punya bintang', () async {
-    final (container, _) = await makeContainer({'stars_maze': 1});
-    final notifier = container.read(progressProvider.notifier);
+  test('progres lama (kunci stars_<id>) tetap terbaca sesudah kunci berantai dihapus', () async {
+    final (container, _) = await makeContainer({'stars_fight': 3, 'stars_memory': 2, 'stars_runner': 1});
+    final state = container.read(progressProvider);
 
-    expect(notifier.isUnlocked(levelById('cooking')!), isTrue);
+    expect(state['fight'], 3);
+    expect(state['memory'], 2);
+    expect(state['runner'], 1);
+    expect(MapProgress.totalStars(state), 6);
   });
 
-  test('Bima (level 5) terbuka setelah Cooking Champion punya bintang', () async {
-    final (container, _) = await makeContainer({'stars_cooking': 1});
-    final notifier = container.read(progressProvider.notifier);
+  group('lastPlayedProvider', () {
+    test('null saat belum pernah main', () async {
+      final (container, _) = await makeContainer();
+      expect(container.read(lastPlayedProvider), isNull);
+    });
 
-    expect(notifier.isUnlocked(levelById('archery')!), isTrue);
-    expect(levelById('archery')!.number, 5);
+    test('set menyimpan id dan dibaca lagi dari penyimpanan', () async {
+      final (container, prefs) = await makeContainer();
+      await container.read(lastPlayedProvider.notifier).set('runner');
+
+      expect(container.read(lastPlayedProvider), 'runner');
+      expect(prefs.getString('last_level'), 'runner');
+
+      final (second, _) = await makeContainer({'last_level': 'runner'});
+      expect(second.read(lastPlayedProvider), 'runner');
+    });
+
+    test('id tidak dikenal diabaikan saat set dan saat dimuat', () async {
+      final (container, prefs) = await makeContainer({'last_level': 'hilang'});
+      expect(container.read(lastPlayedProvider), isNull);
+
+      await container.read(lastPlayedProvider.notifier).set('tidak_ada');
+      expect(container.read(lastPlayedProvider), isNull);
+      expect(prefs.getString('last_level'), 'hilang'); // tidak ditimpa
+    });
   });
 
-  test('Bima terkunci selama Cooking Champion belum punya bintang', () async {
-    final (container, _) = await makeContainer({'stars_maze': 3});
-    final notifier = container.read(progressProvider.notifier);
+  group('versi skema simpanan', () {
+    test('ditulis 2 saat belum ada dan tidak ditimpa sesudahnya', () async {
+      final (_, prefs) = await makeContainer({'stars_fight': 2});
+      expect(prefs.getInt('save_version'), isNull);
 
-    expect(notifier.isUnlocked(levelById('archery')!), isFalse);
-  });
+      await ensureSaveVersion(prefs);
+      expect(prefs.getInt('save_version'), 2);
+      expect(prefs.getInt('stars_fight'), 2); // data bintang tidak berubah
 
-  test('Mr. Lexi (level 6) terbuka setelah Bima punya bintang', () async {
-    final (container, _) = await makeContainer({'stars_archery': 1});
-    final notifier = container.read(progressProvider.notifier);
-
-    expect(notifier.isUnlocked(levelById('gambler')!), isTrue);
-    expect(levelById('gambler')!.number, 6);
-  });
-
-  test('Mr. Lexi terkunci selama Bima belum punya bintang', () async {
-    final (container, _) = await makeContainer({'stars_cooking': 3});
-    final notifier = container.read(progressProvider.notifier);
-
-    expect(notifier.isUnlocked(levelById('gambler')!), isFalse);
-  });
-
-  test('Rhea (level 7) terbuka setelah Mr. Lexi punya bintang', () async {
-    final (container, _) = await makeContainer({'stars_gambler': 1});
-    final notifier = container.read(progressProvider.notifier);
-
-    expect(notifier.isUnlocked(levelById('rhythm')!), isTrue);
-    expect(levelById('rhythm')!.number, 7);
-  });
-
-  test('Rhea terkunci selama Mr. Lexi belum punya bintang', () async {
-    final (container, _) = await makeContainer({'stars_archery': 3});
-    final notifier = container.read(progressProvider.notifier);
-
-    expect(notifier.isUnlocked(levelById('rhythm')!), isFalse);
-  });
-
-  test('Mira (level 8) terbuka setelah Rhea punya bintang', () async {
-    final (container, _) = await makeContainer({'stars_rhythm': 1});
-    final notifier = container.read(progressProvider.notifier);
-
-    expect(notifier.isUnlocked(levelById('memory')!), isTrue);
-    expect(levelById('memory')!.number, 8);
-  });
-
-  test('Mira terkunci selama Rhea belum punya bintang', () async {
-    final (container, _) = await makeContainer({'stars_gambler': 3});
-    final notifier = container.read(progressProvider.notifier);
-
-    expect(notifier.isUnlocked(levelById('memory')!), isFalse);
-  });
-
-  test('Dash (level 9) terbuka setelah Mira punya bintang', () async {
-    final (container, _) = await makeContainer({'stars_memory': 1});
-    final notifier = container.read(progressProvider.notifier);
-
-    expect(notifier.isUnlocked(levelById('runner')!), isTrue);
-    expect(levelById('runner')!.number, 9);
-  });
-
-  test('Dash terkunci selama Mira belum punya bintang', () async {
-    final (container, _) = await makeContainer({'stars_rhythm': 3});
-    final notifier = container.read(progressProvider.notifier);
-
-    expect(notifier.isUnlocked(levelById('runner')!), isFalse);
-  });
-
-  test('level yang sudah punya bintang tetap terbuka walau level sebelumnya belum', () async {
-    final (container, _) = await makeContainer({'stars_genius': 2});
-    final notifier = container.read(progressProvider.notifier);
-
-    expect(notifier.isUnlocked(levelById('genius')!), isTrue);
-  });
-
-  test('Bob terkunci selama Fight belum punya bintang', () async {
-    final (container, _) = await makeContainer({});
-    final notifier = container.read(progressProvider.notifier);
-
-    expect(notifier.isUnlocked(levelById('fight')!), isTrue);
-    expect(notifier.isUnlocked(levelById('genius')!), isFalse);
+      await prefs.setInt('save_version', 3);
+      await ensureSaveVersion(prefs);
+      expect(prefs.getInt('save_version'), 3);
+    });
   });
 }

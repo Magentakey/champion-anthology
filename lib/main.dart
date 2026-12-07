@@ -12,6 +12,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final prefs = await SharedPreferences.getInstance();
+  await ensureSaveVersion(prefs);
   await AudioService.instance.init(prefs);
   RhythmCalibration.instance.init(prefs);
 

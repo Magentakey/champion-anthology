@@ -33,14 +33,36 @@ class ProgressNotifier extends Notifier<Map<String, int>> {
     await ref.read(sharedPrefsProvider).setInt(_key(levelId), value);
   }
 
-  /// Level terbuka jika sudah tersedia dan level sebelumnya minimal 1 bintang.
-  /// Level yang sudah punya bintang tetap terbuka (mis. progres lama sebelum urutan level berubah).
-  bool isUnlocked(LevelDefinition level) {
-    if (!level.available) return false;
-    if ((state[level.id] ?? 0) >= 1) return true;
-    final index = levelRegistry.indexOf(level);
-    if (index <= 0) return true;
-    final previous = levelRegistry[index - 1];
-    return (state[previous.id] ?? 0) >= 1;
+  /// Lawan terbuka selama permainannya sudah tersedia (kunci berantai dihapus sejak peta pilih lawan).
+  bool isUnlocked(LevelDefinition level) => level.available;
+}
+
+/// Id lawan yang terakhir dimainkan (null = belum pernah); dipakai untuk posisi gulir awal peta.
+final lastPlayedProvider = NotifierProvider<LastPlayedNotifier, String?>(LastPlayedNotifier.new);
+
+class LastPlayedNotifier extends Notifier<String?> {
+  static const key = 'last_level';
+
+  @override
+  String? build() {
+    final id = ref.read(sharedPrefsProvider).getString(key);
+    return id != null && levelById(id) != null ? id : null;
+  }
+
+  Future<void> set(String id) async {
+    if (levelById(id) == null) return;
+    state = id;
+    await ref.read(sharedPrefsProvider).setString(key, id);
+  }
+}
+
+/// Versi skema data simpanan. Kunci `stars_<id>` tidak berubah di versi 2, jadi tidak ada transformasi;
+/// angka ini hanya fondasi untuk perubahan skema di masa depan.
+const int saveVersion = 2;
+const String saveVersionKey = 'save_version';
+
+Future<void> ensureSaveVersion(SharedPreferences prefs) async {
+  if (prefs.getInt(saveVersionKey) == null) {
+    await prefs.setInt(saveVersionKey, saveVersion);
   }
 }

@@ -14,8 +14,12 @@ flutter run                          # coba alur penuh di HP: menu, cerita, 9 le
 Daftar cek singkat di HP:
 
 - Menu dan cerita tampil, tombol Main, Lewati, dan Lanjut bekerja.
-- Pilih level: bintang tersimpan, level terkunci menampilkan pesan.
-- Level 1 sampai 7 bisa dimainkan sampai menang dan kalah; jeda, Ulangi, dan Keluar bekerja.
+- Peta: semua sembilan lawan bisa diketuk dan kartunya terbuka (nama, bintang, kesulitan, ucapan, cara main, Mulai); ketuk area gelap, Tutup, atau tombol Kembali menutup kartu dulu.
+- Peta: bintang tiap node dan total di bilah atas cocok dengan hasil bermain; node tanpa bintang berdenyut beberapa kali lalu diam.
+- Peta: membuka peta kembali ke lawan yang terakhir dimainkan; gulir mulus tanpa teks terpotong di layar kecil.
+- Node ???: terkunci di bawah 20 bintang (kartu menampilkan kekurangan bintang), di 20 bintang kartunya menampilkan "Segera hadir" tanpa tombol Mulai.
+- Pasang di atas versi lama: bintang lama tetap terbaca.
+- Level 1 sampai 9 bisa dimainkan sampai menang dan kalah; jeda, Ulangi, dan Keluar bekerja.
 - Suara (SFX dan musik) dan getar masuk akal; tombol suara di jeda bekerja.
 - Tidak ada layar putih atau teks terpotong di layar kecil.
 

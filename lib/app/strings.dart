@@ -19,12 +19,20 @@ class AppText {
   static const backButton = 'Kembali';
   static const start = 'Mulai';
 
-  // Pilih level
-  static const levelSelectTitle = 'Kalahkan mereka!';
+  // Peta pilih lawan
+  static const mapTitle = 'Peta';
+  static const close = 'Tutup';
+  static const howToPlay = 'Cara main';
+  static const difficultyEasy = 'Mudah';
+  static const difficultyMedium = 'Sedang';
+  static const difficultyHard = 'Sulit';
   static const comingSoon = 'Segera hadir';
-  static const finishPreviousLevel = 'Selesaikan level sebelumnya dulu';
-  static const levelNotFound = 'Level tidak ditemukan';
   static const levelUnavailable = 'Level belum tersedia';
+  static String needStars(int needed, int have) => 'Butuh $needed bintang (punya $have)';
+  static String nodeSemantics(String name, int stars, String difficulty) =>
+      '$name, $stars dari 3 bintang, $difficulty';
+  static String finalLockedSemantics(int needed) => 'Lawan terakhir, terkunci, butuh $needed bintang';
+  static const finalSemantics = 'Lawan terakhir, segera hadir';
 
   // Pause & hasil
   static const paused = 'Jeda';
@@ -34,6 +42,6 @@ class AppText {
   static const soundOn = 'Suara: Nyala';
   static const soundOff = 'Suara: Mati';
   static const perfectClear = 'Sempurna!';
-  static const toLevelSelect = 'Pilih Level';
+  static const toLevelSelect = 'Peta';
   static String lostAtStep(int step, [String label = 'Step']) => 'Kalah di $label $step';
 }

@@ -180,7 +180,7 @@ Utama (Main): merah `#E24038` / terang `#FF826C` / gelap `#A01E2C`. Sekunder (Ke
 ## 10. Layout layar rujukan
 
 - **Home (240×426):** judul di atas, tombol di tengah-atas, pemain 2× memegang bola dunia di panggung bundar dengan matahari terbit di belakang, bukit dan tanah gelap di bawah, versi di dasar.
-- **Pilih level (240×426):** latar malam `ui/bg_night.png`, "< Kembali" kiri atas, judul emas, grid 3×3 (kotak 64×64 berbingkai; terbuka = krem dengan angka 3×, terkunci = gelap dengan gembok), tiga bintang di atas tiap kotak.
+- **Peta pilih lawan (240×1080 logis, digulir):** latar rumput dan medan dari `map/bg_0..2.png` (tiga irisan 720×1080), bilah atas 34 px (Kembali, judul, total bintang), jalur pasir putus-putus (6 px, dash 8, jeda 6) digambar dari `MapConfig.nodes`, node zig-zag (x 72 dan 168, jarak 104) berbingkai 40×40 berisi potret kepala 32×32, tiga bintang di atas dan pil nama di bawah, dekorasi 48×48 di sisi seberang, kastil 64×64 di belakang node `???`. Kartu lawan meluncur dari bawah di atas latar gelap.
 - **Intro boss (240×426):** bingkai nama boss (huruf 2×, atau 1× jika nama lebih dari 16 huruf), potret boss 120×120, bingkai dialog krem, bingkai tips gelap, tombol Mulai.
 - **Overlay jeda dan hasil:** latar gelap tanpa blur, satu bingkai pusat dengan judul (3× emas, atau 2× untuk "Kalah di Step N"), bintang, kutipan boss pada bingkai krem, dan tombol lebar bertumpuk.
 - **Storyboard (240×426):** "Lewati >>" kanan atas; panel 1 lebar; panel 2 lebar (barisan master dan pemain); panel 3 dan 4 berdampingan; "Ketuk untuk lanjut" dan empat penanda halaman di bawah.
@@ -210,6 +210,7 @@ python tools/audio/generate_rhythm_audio.py    # Level 7: tiga lagu dan efek sua
 python tools/art/pixel_memory.py      # Level 8: panggung, 9 pad, ikon nyawa -> assets/images/memory/
 python tools/audio/generate_memory_audio.py    # Level 8: 9 nada pad dan 4 efek suara (butuh numpy)
 python tools/art/pixel_runner.py      # Level 9: panggung, ubin, pelari, rintangan, finis, ikon nyawa -> assets/images/runner/
+python tools/art/pixel_map.py         # Peta: latar (3 irisan), bingkai node, potret 32x32 dari sprite boss, dekorasi 48x48, kastil 64x64 -> assets/images/map/
 python tools/audio/generate_runner_audio.py    # Level 9: musik latar dan 8 efek suara (butuh numpy)
 python tools/art/fight_poses.py       # data pose -> lib/levels/fight/pose_library.dart (lalu jalankan pixel_fighters.py)
 python tools/art/pixel_preview.py     # pratinjau pemain 32/48 px (eksperimen awal)
@@ -262,7 +263,7 @@ supaya aturan di atas otomatis terpenuhi dan mudah diubah serempak.
 | Storyboard (4 panel, bingkai, keterangan, penanda halaman) | **Terpasang di game** |
 | Gambar boss Bob, Asep, Chef (4 ekspresi: idle, kaget, tertawa, kalah) | **Terpasang (aset)** |
 | Ikon bahan, stasiun, latar dapur, chef (Level 4) | **Terpasang (aset)** |
-| Pilih level, intro boss, overlay jeda dan hasil, tombol jeda, bintang dan gembok | **Terpasang di game** |
+| Peta pilih lawan (menggantikan pilih level dan intro boss), overlay jeda dan hasil, tombol jeda, bintang dan gembok | **Terpasang di game** |
 | HUD Level 2 sampai 4 (kartu soal dan tombol jawaban Bob, tombol arah dan labirin Asep, kartu pesanan, stasiun, baki, dan panel cooking check Chef, bar waktu, gelembung, banner step) | **Terpasang di game** |
 | Level 5 (Bima): boss 4 ekspresi, latar lapangan, papan sasaran piksel, bidikan, HUD, efek suara | **Terpasang di game** |
 | Level 6 (Mr. Lexi): boss 4 ekspresi, latar stan pasar malam, kartu, koin, cangkir, bola, chip, HUD, efek suara | **Terpasang di game** |

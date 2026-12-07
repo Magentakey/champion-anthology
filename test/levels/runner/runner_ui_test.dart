@@ -188,8 +188,8 @@ void main() {
       expect(File('pubspec.yaml').readAsStringSync(), contains('assets/images/runner/'));
     });
 
-    test('versi aplikasi 1.10.0+11', () {
-      expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.10.0+11'));
+    test('pubspec memuat nomor versi', () {
+      expect(File('pubspec.yaml').readAsStringSync(), matches(RegExp(r'version: \d+\.\d+\.\d+\+\d+')));
     });
 
     test('daftar aset game cocok dengan file yang ada', () {

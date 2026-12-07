@@ -3,13 +3,14 @@ import 'package:champion_anthology/app/router.dart';
 import 'package:champion_anthology/app/strings.dart';
 import 'package:champion_anthology/core/save/progress_repository.dart';
 import 'package:champion_anthology/levels/fight/fight_dialog.dart';
+import 'package:champion_anthology/screens/map/map_config.dart';
 import 'package:champion_anthology/shared/widgets/pixel_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Bintang emas (terisi) dan gembok piksel pada layar pilih level.
+/// Bintang emas (terisi) dan gembok piksel pada peta pilih lawan.
 Finder filledStars() => find.byWidgetPredicate((w) => w is PixelStar && w.filled);
 Finder locks() => find.byType(PixelLock);
 
@@ -33,7 +34,7 @@ Future<void> pumpApp(WidgetTester tester, Map<String, Object> initial) async {
   await tester.pumpAndSettle();
 }
 
-/// Main -> storyboard (ketuk sampai semua panel muncul) -> Lanjut -> pilih level.
+/// Main -> storyboard (ketuk sampai semua panel muncul) -> Lanjut -> peta.
 Future<void> playThroughStory(WidgetTester tester) async {
   await tester.tap(find.text(AppText.play));
   await tester.pumpAndSettle();
@@ -48,7 +49,7 @@ Future<void> playThroughStory(WidgetTester tester) async {
 
   await tester.tap(find.text(AppText.storyContinue));
   await tester.pumpAndSettle();
-  expect(find.text(AppText.levelSelectTitle), findsOneWidget);
+  expect(find.text(AppText.mapTitle), findsOneWidget);
 }
 
 void main() {
@@ -60,7 +61,7 @@ void main() {
     expect(find.text('Lihat cerita'), findsNothing);
   });
 
-  testWidgets('Main -> storyboard -> Lanjut -> pilih level', (tester) async {
+  testWidgets('Main -> storyboard -> Lanjut -> peta', (tester) async {
     await pumpApp(tester, {});
     await playThroughStory(tester);
   });
@@ -77,41 +78,54 @@ void main() {
     await playThroughStory(tester); // cerita muncul lagi
   });
 
-  testWidgets('pilih level: bintang tersimpan, kunci, dan intro boss terbuka',
-      (tester) async {
+  testWidgets('peta: bintang tersimpan, total bintang, dan kartu lawan terbuka', (tester) async {
     await pumpApp(tester, {'stars_fight': 1, 'stars_genius': 2});
     await playThroughStory(tester);
 
-    expect(filledStars(), findsNWidgets(3)); // 1 bintang Fight + 2 bintang Bob
-    expect(locks(), findsNWidgets(6)); // level 4, 5, 6, 7, 8, dan 9 masih terkunci
+    // 1 + 2 bintang di node, ditambah satu ikon bintang di bilah atas.
+    expect(filledStars(), findsNWidgets(4));
+    expect(find.byKey(const ValueKey('total_stars')), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('total_stars'))).data, '3/27');
+    expect(locks(), findsOneWidget); // hanya node lawan terakhir yang terkunci
 
-    // Level 4 sudah tersedia; terkunci karena Asep (level 3) belum punya bintang.
-    await tester.tap(locks().first);
-    await tester.pump();
-    expect(find.text(AppText.finishPreviousLevel), findsOneWidget);
-
-    await tester.tap(find.text('1'));
+    await tester.tap(find.byKey(const ValueKey('node_fight')));
     await tester.pumpAndSettle();
     expect(find.text('Rock the Fighter'), findsOneWidget);
     expect(find.text(FightDialog.tip), findsOneWidget);
     expect(find.text(AppText.start), findsOneWidget);
 
-    await tester.tap(find.text(AppText.back)); // kembali ke pilih level
+    await tester.tap(find.byKey(const ValueKey('card_close'))); // tutup kartu
     await tester.pumpAndSettle();
-    await tester.tap(find.text('2'));
+    expect(find.text('Rock the Fighter'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('node_genius')));
     await tester.pumpAndSettle();
     expect(find.text('Bob the Genius'), findsOneWidget);
   });
 
-  testWidgets('Bob (level 2) terkunci sampai Fight punya minimal 1 bintang',
-      (tester) async {
+  testWidgets('semua lawan reguler terbuka sejak awal; hanya node terakhir terkunci', (tester) async {
     await pumpApp(tester, {});
     await playThroughStory(tester);
 
-    expect(locks(), findsNWidgets(8)); // Bob, Maze, Cooking, Archery, Gambler, Rhythm, Memory, Runner
+    expect(locks(), findsOneWidget);
 
-    await tester.tap(locks().first); // slot Bob
-    await tester.pump();
-    expect(find.text(AppText.finishPreviousLevel), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('node_genius'))); // tanpa bintang di Fight
+    await tester.pumpAndSettle();
+    expect(find.text('Bob the Genius'), findsOneWidget);
+    expect(find.text(AppText.start), findsOneWidget);
+  });
+
+  testWidgets('node terakhir: kartu menampilkan kebutuhan bintang tanpa tombol Mulai', (tester) async {
+    await pumpApp(tester, {'stars_fight': 3});
+    await playThroughStory(tester);
+
+    final finalNode = find.byKey(const ValueKey('node_${MapConfig.finalId}'));
+    await tester.ensureVisible(finalNode);
+    await tester.pumpAndSettle();
+    await tester.tap(finalNode);
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppText.needStars(MapConfig.finalStarsRequired, 3)), findsOneWidget);
+    expect(find.text(AppText.start), findsNothing);
   });
 }
