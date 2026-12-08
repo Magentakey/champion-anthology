@@ -149,6 +149,16 @@ void main() {
     expect(find.text('layar kredit'), findsOneWidget);
   });
 
+  testWidgets('tombol Atur di peta membuka pengaturan suara', (tester) async {
+    await _pumpMap(tester, _all27);
+    await tester.tap(find.byKey(const ValueKey('map_settings')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const ValueKey('settings_title')), findsOneWidget);
+    expect(find.byKey(const ValueKey('volume_music')), findsOneWidget);
+    expect(find.byKey(const ValueKey('volume_sfx')), findsOneWidget);
+  });
+
   testWidgets('banner iklan tiruan tampil di peta', (tester) async {
     await _pumpMap(tester, const {});
     expect(find.byKey(const ValueKey('banner_ad')), findsOneWidget);

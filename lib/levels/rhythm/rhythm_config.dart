@@ -34,7 +34,7 @@ const double rhythmGoodScore = 0.5;
 const List<String> rhythmSongTitles = ['Warm-up Groove', 'Street Beat', 'Final Encore'];
 
 /// Berkas lagu pengiring tiap step di assets/audio/ (indeks = step - 1).
-const List<String> rhythmSongFiles = ['rhythm_step1.wav', 'rhythm_step2.wav', 'rhythm_step3.wav'];
+const List<String> rhythmSongFiles = ['rhythm_step1.ogg', 'rhythm_step2.ogg', 'rhythm_step3.ogg'];
 
 /// Seed generator not tiap step (indeks = step - 1). Mengubah seed mengubah susunan not.
 const List<int> rhythmSeeds = [7101, 7202, 7303];

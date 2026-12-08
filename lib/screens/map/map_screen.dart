@@ -6,12 +6,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
 import '../../core/ads/ad_service.dart';
+import '../../core/audio/audio_service.dart';
 import '../../core/dev_flags.dart'; // DEV-UNLOCK
 import '../../core/level/level_definition.dart';
 import '../../core/save/progress_repository.dart';
 import '../../levels/level_registry.dart';
 import '../../shared/widgets/fake_ad.dart';
+import '../../shared/widgets/menu_music.dart';
 import '../../shared/widgets/pixel_ui.dart';
+import '../../shared/widgets/settings_dialog.dart';
 import 'ancestor_card.dart';
 import 'map_config.dart';
 import 'map_layout.dart';
@@ -48,6 +51,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     super.dispose();
   }
 
+  /// Setelah kembali dari game, musik peta menyala lagi (game menghentikan musik saat dimulai).
+  void _resumeMenuMusic() {
+    if (mounted) AudioService.instance.ensureBgm(AudioService.menuBgm);
+  }
+
   void _select(String id) => setState(() => _selected = id);
 
   void _close() => setState(() => _selected = null);
@@ -56,14 +64,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     await ref.read(lastPlayedProvider.notifier).set(level.id);
     if (!mounted) return;
     setState(() => _selected = null);
-    context.push('/play/${level.id}');
+    await context.push('/play/${level.id}');
+    _resumeMenuMusic();
   }
 
   Future<void> _startAncestor(LevelDefinition level) async {
     await ref.read(lastPlayedProvider.notifier).set(level.id);
     if (!mounted) return;
     setState(() => _selected = null);
-    context.push('/ancestor/${level.id}');
+    await context.push('/ancestor/${level.id}');
+    _resumeMenuMusic();
   }
 
   @override
@@ -73,7 +83,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final notifier = ref.read(progressProvider.notifier);
     final maxStars = MapProgress.maxStars();
 
-    return PopScope(
+    return MenuMusic(
+      child: PopScope(
       canPop: _selected == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _close();
@@ -128,6 +139,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             );
           },
         ),
+      ),
       ),
     );
   }
@@ -200,6 +212,13 @@ class _TopBar extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        PixelTextButton(
+                          key: const ValueKey('map_settings'),
+                          label: AppText.settings,
+                          unit: u,
+                          onPressed: () => showSettingsDialog(context),
+                        ),
+                        SizedBox(width: 2 * u),
                         PixelStar(filled: true, size: 9 * u),
                         SizedBox(width: 3 * u),
                         Text(

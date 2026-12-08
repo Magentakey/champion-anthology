@@ -46,4 +46,4 @@ app.*.map.json
 
 # 
 *.jks
-key.properties*.zip
+key.properties

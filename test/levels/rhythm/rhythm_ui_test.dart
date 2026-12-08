@@ -175,7 +175,7 @@ void main() {
         expect(File('assets/audio/${sfx.file}').lengthSync(), greaterThan(1000), reason: sfx.file);
       }
       for (final f in rhythmSongFiles) {
-        expect(File('assets/audio/$f').lengthSync(), greaterThan(100000), reason: f);
+        expect(File('assets/audio/$f').lengthSync(), greaterThan(20000), reason: f);
       }
     });
   });

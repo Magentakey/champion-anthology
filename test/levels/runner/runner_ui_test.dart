@@ -216,8 +216,8 @@ void main() {
         expect(file.existsSync(), isTrue, reason: name);
         expect(file.lengthSync(), greaterThan(1000), reason: name);
       });
-      expect(AudioService.runnerBgm, 'runner_bgm.wav');
-      expect(File('assets/audio/runner_bgm.wav').lengthSync(), greaterThan(100000));
+      expect(AudioService.runnerBgm, 'runner_bgm.ogg');
+      expect(File('assets/audio/runner_bgm.ogg').lengthSync(), greaterThan(20000));
     });
   });
 

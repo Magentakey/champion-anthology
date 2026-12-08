@@ -128,7 +128,18 @@ class _AncestorScreenState extends ConsumerState<AncestorScreen> {
     _handled = false;
     _phase = _Phase.playing;
     _runId++;
+    _applyMusic(level);
     _applyOrientation();
+  }
+
+  /// Level yang punya musik sendiri (Fight, Rhythm, Runner) memakai musiknya; lainnya memakai musik Ancestor,
+  /// yang tidak dimulai ulang tiap level.
+  void _applyMusic(LevelDefinition level) {
+    if (AudioService.levelsWithOwnMusic.contains(level.id)) {
+      AudioService.instance.stopBgm();
+    } else {
+      AudioService.instance.ensureBgm(AudioService.ancestorBgm);
+    }
   }
 
   /// Fight memakai layar landscape; lainnya potret.
@@ -183,7 +194,6 @@ class _AncestorScreenState extends ConsumerState<AncestorScreen> {
     final oldGame = _game;
     final oldSession = _session;
     oldSession?.removeListener(_onSessionChanged);
-    AudioService.instance.stopBgm();
     setState(() => _startLevel(newDraw: true));
     _release(oldGame, oldSession);
   }
@@ -194,7 +204,6 @@ class _AncestorScreenState extends ConsumerState<AncestorScreen> {
     final oldGame = _game;
     final oldSession = _session;
     oldSession?.removeListener(_onSessionChanged);
-    AudioService.instance.stopBgm();
     setState(() => _startLevel(newDraw: false));
     _release(oldGame, oldSession);
   }
@@ -235,13 +244,15 @@ class _AncestorScreenState extends ConsumerState<AncestorScreen> {
     _tick?.cancel();
     AncestorMode.active = false;
     RemixMode.active = false;
-    AudioService.instance.stopBgm();
+    AudioService.instance.stopGameBgm(); // musik Ancestor (tanpa pemilik) diganti musik peta oleh layar berikutnya
     if (_systemUiChanged) {
       SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
     }
     _session?.removeListener(_onSessionChanged);
     _game?.disposeAssets();
+    // Layar berikutnya (peta) bisa dipakai ulang oleh go_router tanpa initState baru, jadi musik peta dinyalakan di sini.
+    AudioService.instance.ensureBgm(AudioService.menuBgm);
     _session?.dispose();
     super.dispose();
   }

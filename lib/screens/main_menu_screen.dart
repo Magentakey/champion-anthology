@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app/strings.dart';
+import '../shared/widgets/menu_music.dart';
 import '../shared/widgets/pixel_ui.dart';
 
 /// Menu utama bergaya pixel art: latar fajar dengan pemain memegang bola dunia (gambar),
@@ -31,7 +32,8 @@ class MainMenuScreen extends StatelessWidget {
       height: 1.2,
     );
 
-    return Scaffold(
+    return MenuMusic(
+      child: Scaffold(
       backgroundColor: const Color(0xFF1E1C56),
       body: Stack(
         fit: StackFit.expand,
@@ -74,6 +76,7 @@ class MainMenuScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -102,7 +102,7 @@ assets/
 ├── images/story/             # panel storyboard piksel (panel_*.png)
 ├── fonts/                    # PixelChampion.ttf (font piksel 5x7, huruf besar)
 ├── data/genius_questions.json
-├── audio/                    # SFX dan BGM (.wav)
+├── audio/                    # SFX (.wav) dan musik latar (.ogg)
 └── icon/                     # ikon aplikasi
 test/                         # unit dan widget test
 tools/art/pixel_*.py          # generator semua aset gambar bergaya piksel (jalankan pixel_all.py)

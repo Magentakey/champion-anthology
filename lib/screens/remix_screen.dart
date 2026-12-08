@@ -77,6 +77,7 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
   @override
   void initState() {
     super.initState();
+    AudioService.instance.stopBgm(); // musik peta berhenti saat Remix mulai
     if (widget.devSkipToResult) {
       // DEV-UNLOCK: tanpa game; hasil palsu 9/9.
       _order = RemixScreen.participants();
@@ -196,13 +197,15 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
   void dispose() {
     _timer?.cancel();
     RemixMode.active = false;
-    AudioService.instance.stopBgm();
+    AudioService.instance.stopGameBgm();
     if (_systemUiChanged) {
       SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
     }
     _session?.removeListener(_onSessionChanged);
     _game?.disposeAssets();
+    // Layar berikutnya (peta) bisa dipakai ulang oleh go_router tanpa initState baru, jadi musik peta dinyalakan di sini.
+    AudioService.instance.ensureBgm(AudioService.menuBgm);
     _session?.dispose();
     super.dispose();
   }

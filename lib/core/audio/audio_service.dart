@@ -89,14 +89,27 @@ class AudioService {
 
   static final AudioService instance = AudioService._();
   static const _mutedKey = 'audio_muted';
+  static const _musicVolumeKey = 'audio_music_volume';
+  static const _sfxVolumeKey = 'audio_sfx_volume';
 
   /// Musik latar Level Fight (berulang).
-  static const fightBgm = 'fight_bgm.wav';
+  static const fightBgm = 'fight_bgm.ogg';
 
   /// Musik latar Level Runner (berulang mulus; panjang pas kelipatan bar).
-  static const runnerBgm = 'runner_bgm.wav';
+  static const runnerBgm = 'runner_bgm.ogg';
+
+  /// Musik latar menu utama dan peta (tenang), dan mode Ancestor (gelap). Berulang mulus.
+  static const menuBgm = 'menu_bgm.ogg';
+  static const ancestorBgm = 'ancestor_bgm.ogg';
+
+  /// Level yang punya musik latar sendiri; mode Ancestor tidak menimpanya dengan musik Ancestor.
+  static const levelsWithOwnMusic = {'fight', 'rhythm', 'runner'};
 
   final ValueNotifier<bool> muted = ValueNotifier(false);
+
+  /// Pengali volume musik latar dan efek suara, 0..1 (tersimpan). Di pengaturan peta.
+  final ValueNotifier<double> musicVolume = ValueNotifier(1.0);
+  final ValueNotifier<double> sfxVolume = ValueNotifier(1.0);
   final Map<Sfx, Future<Future<void> Function()?>> _starters = {};
   final Map<Sfx, Future<void> Function()> _disposers = {};
 
@@ -113,6 +126,8 @@ class AudioService {
   Future<void> init(SharedPreferences prefs) async {
     _prefs = prefs;
     muted.value = prefs.getBool(_mutedKey) ?? false;
+    musicVolume.value = (prefs.getDouble(_musicVolumeKey) ?? 1.0).clamp(0.0, 1.0);
+    sfxVolume.value = (prefs.getDouble(_sfxVolumeKey) ?? 1.0).clamp(0.0, 1.0);
     // otomatis menjeda musik saat aplikasi masuk latar belakang
     FlameAudio.bgm.initialize();
 
@@ -144,7 +159,7 @@ class AudioService {
       final pool = await FlameAudio.createPool(sfx.file, minPlayers: 1, maxPlayers: 2);
       _disposers[sfx] = () => pool.dispose();
       return () async {
-        await pool.start();
+        await pool.start(volume: sfxVolume.value);
       };
     } catch (e) {
       debugPrint('Gagal membuat pool SFX ${sfx.file}: $e');
@@ -168,8 +183,26 @@ class AudioService {
     if (value) {
       if (file != null) unawaited(_safeStart(() => FlameAudio.bgm.pause()));
     } else if (file != null && !_bgmPaused) {
-      unawaited(_safeStart(() => FlameAudio.bgm.play(file, volume: _bgmVolume)));
+      unawaited(_safeStart(() => FlameAudio.bgm.play(file, volume: _bgmGain)));
     }
+  }
+
+  /// Volume akhir musik: volume lagu (per level) dikali pengaturan pemain.
+  double get _bgmGain => (_bgmVolume * musicVolume.value).clamp(0.0, 1.0);
+
+  /// Mengatur volume musik latar (0..1); berlaku langsung pada lagu yang sedang diputar.
+  Future<void> setMusicVolume(double value) async {
+    musicVolume.value = value.clamp(0.0, 1.0);
+    await _prefs?.setDouble(_musicVolumeKey, musicVolume.value);
+    if (_bgmFile != null && !muted.value) {
+      unawaited(_safeStart(() => FlameAudio.bgm.audioPlayer.setVolume(_bgmGain)));
+    }
+  }
+
+  /// Mengatur volume efek suara (0..1); berlaku pada efek berikutnya.
+  Future<void> setSfxVolume(double value) async {
+    sfxVolume.value = value.clamp(0.0, 1.0);
+    await _prefs?.setDouble(_sfxVolumeKey, sfxVolume.value);
   }
 
   /// Memutar musik latar berulang. [owner] dipakai agar level lama yang dibuang tidak
@@ -180,7 +213,22 @@ class AudioService {
     _bgmPaused = false;
     _bgmOwner = owner;
     if (muted.value) return;
-    await _safeStart(() => FlameAudio.bgm.play(file, volume: volume));
+    await _safeStart(() => FlameAudio.bgm.play(file, volume: _bgmGain));
+  }
+
+  /// Memutar musik latar tanpa pemilik bila belum diputar (menu, peta, dan Ancestor berpindah-pindah layar tanpa
+  /// memulai ulang lagu). Hanya [stopBgm] tanpa pemilik yang menghentikannya. Tidak aktif di tes (belum init).
+  void ensureBgm(String file, {double volume = 0.35}) {
+    if (_prefs == null) return;
+    if (_bgmFile == file && !_bgmPaused) return;
+    unawaited(playBgm(file, volume: volume));
+  }
+
+  /// Menghentikan hanya musik milik sebuah game (berpemilik). Musik menu/peta/Ancestor (tanpa pemilik) dibiarkan,
+  /// sehingga layar yang baru dibuka tidak dibisukan oleh layar lama yang baru dibuang.
+  void stopGameBgm() {
+    final owner = _bgmOwner;
+    if (owner != null) stopBgm(owner: owner);
   }
 
   void pauseBgm({Object? owner}) {
@@ -204,7 +252,7 @@ class AudioService {
   }
 
   void play(Sfx sfx) {
-    if (muted.value || _prefs == null) return; // _prefs null = belum init (mis. di tes)
+    if (muted.value || sfxVolume.value <= 0 || _prefs == null) return; // _prefs null = belum init (mis. di tes)
     unawaited(_safeStart(() async {
       final start = await _starterOf(sfx);
       await start?.call();

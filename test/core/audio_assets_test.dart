@@ -13,7 +13,7 @@ void main() {
     }
     final bgm = File('assets/audio/${AudioService.fightBgm}');
     expect(bgm.existsSync(), isTrue);
-    expect(bgm.lengthSync(), greaterThan(100000));
+    expect(bgm.lengthSync(), greaterThan(20000));
   });
 
   test('sembilan nada pad dan empat SFX Level 8 ada di assets/audio', () {
@@ -36,14 +36,33 @@ void main() {
     }
     final bgm = File('assets/audio/${AudioService.runnerBgm}');
     expect(bgm.existsSync(), isTrue);
-    expect(bgm.lengthSync(), greaterThan(100000));
+    expect(bgm.lengthSync(), greaterThan(20000));
+  });
+
+  test('musik menu/peta dan Ancestor ada, berformat OGG, dan musik latar tidak lagi WAV mentah', () {
+    final names = [
+      AudioService.menuBgm,
+      AudioService.ancestorBgm,
+      AudioService.fightBgm,
+      AudioService.runnerBgm,
+      ...rhythmSongFiles,
+    ];
+    for (final name in names) {
+      expect(name, endsWith('.ogg'));
+      final file = File('assets/audio/$name');
+      expect(file.existsSync(), isTrue, reason: 'hilang: $name');
+      // OGG Vorbis diawali tanda "OggS".
+      expect(String.fromCharCodes(file.readAsBytesSync().sublist(0, 4)), 'OggS', reason: name);
+      expect(File('assets/audio/${name.replaceAll('.ogg', '.wav')}').existsSync(), isFalse, reason: 'WAV tersisa: $name');
+    }
+    expect(AudioService.levelsWithOwnMusic, {'fight', 'rhythm', 'runner'});
   });
 
   test('tiga lagu Level 7 ada di assets/audio dan berukuran wajar', () {
     for (final name in rhythmSongFiles) {
       final file = File('assets/audio/$name');
       expect(file.existsSync(), isTrue, reason: 'hilang: $name');
-      expect(file.lengthSync(), greaterThan(100000), reason: 'terlalu kecil: $name');
+      expect(file.lengthSync(), greaterThan(20000), reason: 'terlalu kecil: $name');
     }
   });
 }

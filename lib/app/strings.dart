@@ -83,6 +83,10 @@ class AppText {
   static const resume = 'Lanjut';
   static const restart = 'Ulangi';
   static const exit = 'Keluar';
+  static const settings = 'Atur';
+  static const settingsTitle = 'PENGATURAN';
+  static const musicVolume = 'Musik';
+  static const sfxVolume = 'Efek';
   static const soundOn = 'Suara: Nyala';
   static const soundOff = 'Suara: Mati';
   static const perfectClear = 'Sempurna!';

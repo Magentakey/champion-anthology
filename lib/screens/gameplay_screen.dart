@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app/strings.dart';
+import '../core/audio/audio_service.dart';
 import '../core/level/level_definition.dart';
 import '../core/level/level_game.dart';
 import '../core/level/level_session.dart';
@@ -36,6 +37,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
   void initState() {
     super.initState();
     _level = levelById(widget.levelId);
+    AudioService.instance.stopBgm(); // musik peta berhenti; game yang punya musik memulai sendiri
     if (_level?.createGame != null) {
       _startRun();
       _lockOrientation();
@@ -105,6 +107,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
     }
     _session?.removeListener(_onSessionChanged);
     _game?.disposeAssets();
+    // Layar berikutnya (peta) bisa dipakai ulang oleh go_router tanpa initState baru, jadi musik peta dinyalakan di sini.
+    AudioService.instance.ensureBgm(AudioService.menuBgm);
     _session?.dispose();
     super.dispose();
   }
