@@ -2,6 +2,18 @@
 
 Format versi mengikuti `pubspec.yaml` (`nama+nomorBuild`). Tag rilis: `v<nama>`.
 
+## [1.16.0] - 2026-12-09
+
+### Ditambahkan
+- **Musik baru:** `menu_bgm.ogg` (tenang) untuk menu utama dan peta, `ancestor_bgm.ogg` (gelap) untuk mode Ancestor pada game tanpa musik sendiri (`tools/audio/generate_menu_audio.py`). Lagu tidak dimulai ulang saat berpindah menu, cerita, dan peta; game dan Remix menghentikannya saat mulai, dan peta menyalakannya lagi setelah kembali. Fight, Rhythm, dan Runner tetap memakai musik sendiri di mode Ancestor (`AudioService.levelsWithOwnMusic`).
+- **Pengaturan suara di peta** (tombol "Atur" di bilah atas peta, bukan di menu utama): slider volume musik, slider volume efek suara (memutar contoh efek saat dilepas), dan tombol Suara Nyala/Mati; semuanya tersimpan (`AudioService.musicVolume`, `sfxVolume`, dialog di `settings_dialog.dart`).
+
+### Diperbaiki
+- **Musik peta tidak menyala setelah keluar dari game** (mis. selesai Rhythm lalu Keluar): peta yang sudah ada dipakai ulang oleh go_router sehingga musik tidak dimulai lagi. Sekarang layar game, Remix, dan Ancestor menyalakan musik peta saat ditutup.
+
+### Diubah
+- **Musik latar jadi OGG:** Fight, Runner, dan tiga lagu Rhythm diubah dari WAV mentah ke OGG Vorbis (`tools/audio/convert_music.py`). Ukuran audio turun dari 9,5 MB menjadi sekitar 3 MB (termasuk dua lagu baru), panjang lagu tetap sama persis.
+
 ## [1.15.0] - 2026-12-08
 
 ### Ditambahkan
