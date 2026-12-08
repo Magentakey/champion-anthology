@@ -17,6 +17,7 @@ class OpponentCard extends StatelessWidget {
     required this.finalLockedText,
     required this.onStart,
     required this.onClose,
+    this.onCredits,
   });
 
   final LevelDefinition level;
@@ -27,6 +28,9 @@ class OpponentCard extends StatelessWidget {
   final String? finalLockedText;
   final VoidCallback onStart;
   final VoidCallback onClose;
+
+  /// Tombol Kredit (hanya kartu Grandmaster setelah 3 bintang); null = tersembunyi.
+  final VoidCallback? onCredits;
 
   static String difficultyLabel(LevelDifficulty d) => switch (d) {
         LevelDifficulty.easy => AppText.difficultyEasy,
@@ -158,6 +162,19 @@ class OpponentCard extends StatelessWidget {
                 label: AppText.start,
                 onPressed: onStart,
                 wide: true,
+                unit: u,
+              ),
+            ),
+          ],
+          if (onCredits != null && canPlay) ...[
+            SizedBox(height: 4 * u),
+            Center(
+              child: PixelButton(
+                key: const ValueKey('card_credits'),
+                label: AppText.credits,
+                onPressed: onCredits!,
+                wide: true,
+                secondary: true,
                 unit: u,
               ),
             ),

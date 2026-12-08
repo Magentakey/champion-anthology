@@ -18,7 +18,7 @@ class MapConfig {
   static const String finalId = 'final';
 
   /// Total bintang minimum yang membuka lawan terakhir.
-  static const int finalStarsRequired = 20;
+  static const int finalStarsRequired = 27;
 
   // Ukuran konten peta (px logis).
   static const double contentWidth = 240;

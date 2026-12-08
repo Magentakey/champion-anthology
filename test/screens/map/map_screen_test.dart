@@ -1,9 +1,11 @@
 import 'package:champion_anthology/app/strings.dart';
+import 'package:champion_anthology/core/ads/ad_service.dart';
 import 'package:champion_anthology/core/save/progress_repository.dart';
 import 'package:champion_anthology/levels/level_registry.dart';
 import 'package:champion_anthology/screens/map/map_config.dart';
 import 'package:champion_anthology/screens/map/map_layout.dart';
 import 'package:champion_anthology/screens/map/map_screen.dart';
+import 'package:champion_anthology/shared/widgets/fake_ad.dart';
 import 'package:champion_anthology/shared/widgets/pixel_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -114,14 +116,14 @@ void main() {
   });
 
   group('Lawan terakhir', () {
-    testWidgets('terkunci di 19 bintang: gembok dan penghitung 19/20', (tester) async {
-      await _pumpMap(tester, prefs: _stars(19));
+    testWidgets('terkunci di 26 bintang: gembok dan penghitung 26/27', (tester) async {
+      await _pumpMap(tester, prefs: _stars(26));
       expect(find.descendant(of: _node(MapConfig.finalId), matching: find.byType(PixelLock)), findsOneWidget);
-      expect(_text(tester, 'final_progress'), '19/20');
+      expect(_text(tester, 'final_progress'), '26/27');
     });
 
-    testWidgets('terbuka di 20 bintang: tanpa gembok dan tanpa penghitung', (tester) async {
-      await _pumpMap(tester, prefs: _stars(20));
+    testWidgets('terbuka di 27 bintang: tanpa gembok dan tanpa penghitung', (tester) async {
+      await _pumpMap(tester, prefs: _stars(27));
       expect(find.descendant(of: _node(MapConfig.finalId), matching: find.byType(PixelLock)), findsNothing);
       expect(find.byKey(const ValueKey('final_progress')), findsNothing);
     });
@@ -129,13 +131,13 @@ void main() {
     testWidgets('kartu terkunci menampilkan kebutuhan bintang tanpa tombol Mulai', (tester) async {
       await _pumpMap(tester, prefs: _stars(7));
       await _openCard(tester, MapConfig.finalId);
-      expect(_text(tester, 'card_locked_text'), AppText.needStars(20, 7));
+      expect(_text(tester, 'card_locked_text'), AppText.needStars(27, 7));
       expect(find.byKey(const ValueKey('card_start')), findsNothing);
     });
 
     testWidgets('kartu terbuka: Grandmaster dengan tombol Mulai (Remix), tanpa teks terkunci atau segera hadir',
         (tester) async {
-      await _pumpMap(tester, prefs: _stars(21));
+      await _pumpMap(tester, prefs: _stars(27));
       await _openCard(tester, MapConfig.finalId);
       expect(_text(tester, 'card_name'), 'Grandmaster');
       expect(find.byKey(const ValueKey('card_start')), findsOneWidget);
@@ -218,7 +220,8 @@ void main() {
       await _pumpMap(tester, prefs: {'last_level': 'maze'});
       final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
       const u = 1.5; // 360 dp lebar
-      const viewport = 800 - MapConfig.barHeight * u;
+      const banner = kShowBannerAds ? FakeAdConfig.bannerHeight : 0.0;
+      const viewport = 800 - MapConfig.barHeight * u - banner;
       final expected = MapLayout.initialOffset(viewportHeight: viewport, u: u, id: 'maze');
       expect(expected, greaterThan(0));
       expect(position.pixels, closeTo(expected, 1));

@@ -137,9 +137,17 @@ class _PixelButtonState extends State<PixelButton> {
                   width: w * u,
                   height: 26 * u,
                   child: Center(
-                    child: Text(
-                      widget.label,
-                      style: PixelUi.text(u, scale: 2, outline: PixelUi.outline),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8 * u),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          widget.label,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: PixelUi.text(u, scale: 2, outline: PixelUi.outline),
+                        ),
+                      ),
                     ),
                   ),
                 ),

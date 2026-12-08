@@ -193,4 +193,19 @@ void pixelWidgetTests() {
     await tester.pumpWidget(probe(const Size(2000, 2000)));
     expect(u, 3.0);
   });
+
+  testWidgets('label tombol yang panjang mengecil agar muat, bukan terpotong', (tester) async {
+    const long = 'Teks tombol yang sangat panjang sekali ya';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: PixelButton(label: long, onPressed: () {}, wide: true, unit: 1),
+        ),
+      ),
+    );
+    final button = tester.getSize(find.byType(PixelButton));
+    expect(find.byType(FittedBox), findsOneWidget);
+    expect(tester.getSize(find.byType(FittedBox)).width, lessThanOrEqualTo(button.width));
+    expect(tester.takeException(), isNull);
+  });
 }

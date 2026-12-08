@@ -16,6 +16,7 @@ import '../core/level/remix_mode.dart';
 import '../core/level/star_calculator.dart';
 import '../core/save/progress_repository.dart';
 import '../levels/level_registry.dart';
+import '../shared/widgets/counter_popup.dart';
 import '../shared/widgets/level_overlays.dart';
 import '../shared/widgets/pixel_ui.dart';
 
@@ -289,8 +290,9 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
 
   /// Pop up kecil "Remix n/9" di tengah atas layar; hilang sendiri setelah [counterSeconds] detik agar tidak menghalangi.
   Widget _counter(BuildContext context) => Positioned.fill(
-        child: _RemixCounterPopup(
+        child: CounterPopup(
           key: ValueKey('remix_counter_popup_$_index'),
+          textKey: const ValueKey('remix_counter'),
           text: AppText.remixTitle(_index + 1, _total),
           seconds: RemixScreen.counterSeconds,
         ),
@@ -331,60 +333,5 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
               : const SizedBox.shrink(),
         );
     }
-  }
-}
-
-/// Pop up penghitung Remix: tampil [seconds] detik lalu hilang (tidak menangkap sentuhan).
-class _RemixCounterPopup extends StatefulWidget {
-  const _RemixCounterPopup({super.key, required this.text, required this.seconds});
-
-  final String text;
-  final int seconds;
-
-  @override
-  State<_RemixCounterPopup> createState() => _RemixCounterPopupState();
-}
-
-class _RemixCounterPopupState extends State<_RemixCounterPopup> {
-  Timer? _timer;
-  bool _visible = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer(Duration(seconds: widget.seconds), () {
-      if (mounted) setState(() => _visible = false);
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!_visible) return const SizedBox.shrink();
-    final u = PixelUi.overlayUnit(context);
-    return IgnorePointer(
-      child: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: Padding(
-            padding: EdgeInsets.only(top: 4 * u),
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 4 * u, vertical: 2 * u),
-              color: const Color(0x99181228),
-              child: Text(
-                widget.text,
-                key: const ValueKey('remix_counter'),
-                style: PixelUi.text(u, color: PixelUi.gold),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

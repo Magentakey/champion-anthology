@@ -83,8 +83,8 @@ void main() {
 
   group('Lawan terakhir', () {
     testWidgets('terkunci: teks kebutuhan bintang, tanpa Mulai', (tester) async {
-      await _pumpCard(tester, levelById(_finalId)!, lockedText: AppText.needStars(20, 5));
-      expect(_text(tester, 'card_locked_text'), AppText.needStars(20, 5));
+      await _pumpCard(tester, levelById(_finalId)!, lockedText: AppText.needStars(27, 5));
+      expect(_text(tester, 'card_locked_text'), AppText.needStars(27, 5));
       expect(find.byKey(const ValueKey('card_start')), findsNothing);
       expect(find.byKey(const ValueKey('card_soon_text')), findsNothing);
     });
@@ -109,7 +109,7 @@ void main() {
         AppText.difficultyEasy,
         AppText.difficultyMedium,
         AppText.difficultyHard,
-        AppText.needStars(20, 5),
+        AppText.needStars(27, 5),
         AppText.comingSoon,
         AppText.levelUnavailable,
         for (final l in levelRegistry) ...[l.shortName, l.bossName, l.blurb ?? '', l.introDialog],

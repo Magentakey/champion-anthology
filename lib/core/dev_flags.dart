@@ -1,4 +1,4 @@
-/// SEMENTARA (alat uji): tombol DEV di bilah atas peta. Ketukan pertama membuka node Grandmaster tanpa 20 bintang;
+/// SEMENTARA (alat uji): tombol DEV di bilah atas peta. Ketukan pertama membuka node Grandmaster tanpa 27 bintang;
 /// setelah itu tombolnya berganti menjadi END, yang langsung menampilkan hasil Remix 3 bintang (dan tombol
 /// Akhir cerita) seolah Remix sudah ditamatkan, tanpa menyimpan bintang apa pun.
 /// Untuk menghapus: ubah menjadi `false`, atau hapus berkas ini dan semua baris bertanda `DEV-UNLOCK`

@@ -93,6 +93,26 @@ def grandmaster(sc, cx, base, s=1.0, mask='on', arms='cross', crown_on=True, fac
         crown(sc, cx, base - r(43), w=max(8, r(12)), h=max(3, r(5)))
 
 
+CLOAK, CLOAK_D, CLOAK_L = C(26, 22, 38), C(14, 12, 24), C(52, 46, 74)
+
+
+def ancestor(sc, cx, base, s=1.0, glint=True):
+    """Ancestor: juara-juara terdahulu, jubah hitam menutupi seluruh tubuh, wajah hanya kegelapan dengan dua kilau mata."""
+    def r(v):
+        return max(1, int(round(v * s)))
+    shadow(sc, cx, base + 1, r(12), C(30, 24, 52))
+    sc.poly([(cx - r(14), base), (cx - r(9), base - r(26)), (cx + r(9), base - r(26)), (cx + r(14), base)], CLOAK)
+    sc.rect(cx - r(14), base - r(2), cx + r(14), base, CLOAK_D)
+    sc.rect(cx - r(1), base - r(26), cx + r(1), base - r(2), CLOAK_L)
+    sc.rect(cx - r(9), base - r(26), cx + r(9), base - r(25), CLOAK_L)
+    sc.ell(cx, base - r(33), r(11), r(11), CLOAK_D)
+    sc.ell(cx, base - r(33), r(9), r(10), CLOAK)
+    sc.ell(cx, base - r(32), r(6), r(7), CLOAK_D)
+    if glint:
+        sc.set(cx - r(3), base - r(33), C(255, 232, 150))
+        sc.set(cx + r(2), base - r(33), C(255, 232, 150))
+
+
 def mask_piece(sc, x, y, w=5, h=4, tilt=0):
     for j in range(h):
         for i in range(w):
@@ -171,7 +191,32 @@ def panel4(w=106, h=137):
     return sc
 
 
-PANELS = (panel1, panel2, panel3, panel4)
+def panel5(w=216, h=100):
+    """Pemain di depan barisan Ancestor yang memanjang ke cakrawala tanpa akhir."""
+    sc = Scene(w, h)
+    sc.vgrad(0, 0, w, 60, [C(20, 14, 44), C(40, 24, 84), C(84, 44, 120), C(150, 70, 132), C(230, 120, 120)])
+    rnd = random.Random(5)
+    for _ in range(18):
+        star4(sc, rnd.randint(4, w - 5), rnd.randint(3, 34), C(255, 244, 214)) if rnd.random() < 0.3 else sc.set(rnd.randint(2, w - 3), rnd.randint(2, 40), C(255, 244, 214))
+    hy = 60
+    sc.ell(150, hy, 22, 16, C(255, 190, 120))
+    sc.rect(0, hy, w, h, C(44, 30, 74))
+    sc.rect(0, hy, w, hy + 1, OUT)
+    # jalan menyempit ke cakrawala
+    sc.poly([(88, hy), (128, hy), (w - 4, h), (30, h)], C(66, 46, 104))
+    # barisan Ancestor mengecil menuju cakrawala
+    spots = [(120, 96, 1.0), (126, 82, 0.8), (130, 72, 0.62), (133, 66, 0.48), (135, 63, 0.36), (136, 61, 0.28)]
+    for x, y, sc_ in spots:
+        ancestor(sc, x, y, s=sc_ * 0.9, glint=sc_ > 0.3)
+    for x, y, sc_ in [(100, 90, 0.9), (106, 78, 0.72), (111, 69, 0.55), (115, 64, 0.42), (118, 62, 0.32)]:
+        ancestor(sc, x, y, s=sc_ * 0.9, glint=sc_ > 0.3)
+    shadow(sc, 40, 96, 14, C(54, 38, 84))
+    sc.blit(hero('stand_fist'), 42, 94)
+    star4(sc, 20, 16, C(255, 248, 190))
+    return sc
+
+
+PANELS = (panel1, panel2, panel3, panel4, panel5)
 
 
 def main():

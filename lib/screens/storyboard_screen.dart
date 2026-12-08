@@ -22,6 +22,16 @@ const _panelRects = <_PanelRect>[
   _PanelRect(122, 225, 106, 137), // 4: kanan bawah
 ];
 
+/// Tata letak lima panel (akhir cerita): tiap panel diskalakan 0,75 dari ukuran intro agar semuanya muat di kisi
+/// dengan perbandingan sisi yang sama (gambar tidak melar).
+const _fivePanelRects = <_PanelRect>[
+  _PanelRect(39, 30, 162, 65.25), // 1: lebar, atas
+  _PanelRect(39, 98.25, 162, 75), // 2: lebar
+  _PanelRect(39, 176.25, 79.5, 102.75), // 3: kiri
+  _PanelRect(121.5, 176.25, 79.5, 102.75), // 4: kanan
+  _PanelRect(39, 282, 162, 75), // 5: lebar, bawah
+];
+
 /// Storyboard 4 panel bergaya pixel art. Ketuk layar untuk memunculkan panel berikutnya.
 /// Tampil setiap kali Main ditekan. Urutan baca: 1 (atas), 2 (tengah), 3 (kiri bawah), 4 (kanan bawah).
 class StoryboardScreen extends StatefulWidget {
@@ -50,7 +60,7 @@ class _StoryboardScreenState extends State<StoryboardScreen> {
 
   Widget _panel(int index, double u) {
     final panel = widget.panels[index];
-    final r = _panelRects[index];
+    final r = (widget.panels.length > _panelRects.length ? _fivePanelRects : _panelRects)[index];
     final visible = index < _revealed;
     return Positioned(
       left: (r.x - 2) * u,

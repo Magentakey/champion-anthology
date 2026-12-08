@@ -51,6 +51,33 @@ class AppText {
     'Mustahil... Tahta ini sekarang milikmu.',
   ];
 
+  // Mode Ancestor (tanpa batas)
+  static const ancestorName = 'Ancestor';
+  static const ancestorRemixName = 'Ancestor Remix';
+  static String ancestorLevel(int n) => 'Level $n';
+  static String ancestorBest(int n) => 'Level tertinggi: $n';
+  static const ancestorIntro = 'Kami para juara terdahulu.\nJumlah kami tak berujung.';
+  static const ancestorTip =
+      'Tanpa batas: level naik terus dan kesulitan acak. Gagal? Ulangi level yang sama. Hanya level tertinggi yang dicatat.';
+  static const ancestorPass = 'Level lulus!';
+  static const ancestorFail = 'Gagal';
+  static const ancestorRetry = 'Coba lagi';
+  static const ancestorSkipAd = 'Lewati (iklan)';
+  static const ancestorSlideChampion = 'Juara';
+  static const ancestorSlideAncestor = 'Ancestor';
+  static const slidePrev = '<';
+  static const slideNext = '>';
+
+  // Iklan tiruan
+  static const adTitle = 'IKLAN';
+  static const adFake = '(iklan tiruan untuk demo)';
+  static const adInterstitialHint = 'Iklan ini bisa dilewati\nsetelah beberapa detik.';
+  static const adRewardedHint = 'Tonton sampai habis\nuntuk melewati level.';
+  static String adCountdown(int seconds) => 'Selesai dalam $seconds';
+  static const adSkip = 'Lewati';
+  static const adSkipNoReward = 'Lewati (batal)';
+  static const adBanner = 'IKLAN BANNER';
+
   // Pause & hasil
   static const paused = 'Jeda';
   static const resume = 'Lanjut';

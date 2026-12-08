@@ -45,4 +45,8 @@ const endingPanels = <StoryPanel>[
     image: 'assets/images/story/ending_4.png',
     caption: 'Juara baru telah lahir!',
   ),
+  StoryPanel(
+    image: 'assets/images/story/ending_5.png',
+    caption: 'Namun di balik tahta ini, para Ancestor menunggu. Jumlah mereka tak berujung...',
+  ),
 ];

@@ -5,11 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/strings.dart';
+import '../../core/ads/ad_service.dart';
 import '../../core/dev_flags.dart'; // DEV-UNLOCK
 import '../../core/level/level_definition.dart';
 import '../../core/save/progress_repository.dart';
 import '../../levels/level_registry.dart';
+import '../../shared/widgets/fake_ad.dart';
 import '../../shared/widgets/pixel_ui.dart';
+import 'ancestor_card.dart';
 import 'map_config.dart';
 import 'map_layout.dart';
 import 'map_node.dart';
@@ -56,9 +59,17 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     context.push('/play/${level.id}');
   }
 
+  Future<void> _startAncestor(LevelDefinition level) async {
+    await ref.read(lastPlayedProvider.notifier).set(level.id);
+    if (!mounted) return;
+    setState(() => _selected = null);
+    context.push('/ancestor/${level.id}');
+  }
+
   @override
   Widget build(BuildContext context) {
     final progress = ref.watch(progressProvider);
+    final ancestorLevels = ref.watch(ancestorLevelProvider);
     final notifier = ref.read(progressProvider.notifier);
     final maxStars = MapProgress.maxStars();
 
@@ -91,6 +102,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 Expanded(
                   child: SafeArea(
                     top: false,
+                    bottom: !kShowBannerAds, // dengan banner, jarak bawah sistem diambil banner
                     child: LayoutBuilder(
                       builder: (context, area) => _MapArea(
                         unit: u,
@@ -104,11 +116,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         onSelect: _select,
                         onClose: _close,
                         onStart: _start,
+                        ancestorLevels: ancestorLevels,
+                        onStartAncestor: _startAncestor,
                         devUnlocked: _devUnlocked, // DEV-UNLOCK
                       ),
                     ),
                   ),
                 ),
+                if (kShowBannerAds) const SafeArea(top: false, child: FakeBannerAd()),
               ],
             );
           },
@@ -220,6 +235,8 @@ class _MapArea extends StatelessWidget {
     required this.onSelect,
     required this.onClose,
     required this.onStart,
+    required this.ancestorLevels,
+    required this.onStartAncestor,
     required this.devUnlocked, // DEV-UNLOCK
   });
 
@@ -237,6 +254,8 @@ class _MapArea extends StatelessWidget {
   final void Function(String id) onSelect;
   final VoidCallback onClose;
   final Future<void> Function(LevelDefinition level) onStart;
+  final Map<String, int> ancestorLevels;
+  final Future<void> Function(LevelDefinition level) onStartAncestor;
 
   @override
   Widget build(BuildContext context) {
@@ -246,6 +265,7 @@ class _MapArea extends StatelessWidget {
     );
     final finalOpen = MapProgress.finalUnlocked(progress) || devUnlocked; // DEV-UNLOCK
     final total = MapProgress.totalStars(progress);
+    final creditsOpen = MapProgress.creditsUnlocked(progress) || devUnlocked; // DEV-UNLOCK
 
     return Stack(
       children: [
@@ -297,7 +317,7 @@ class _MapArea extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            child: _card(context, u, finalOpen, total),
+            child: _card(context, u, finalOpen, total, creditsOpen),
           ),
         ],
       ],
@@ -348,9 +368,12 @@ class _MapArea extends StatelessWidget {
     );
   }
 
-  Widget _card(BuildContext context, double u, bool finalOpen, int total) {
+  Widget _card(BuildContext context, double u, bool finalOpen, int total, bool creditsOpen) {
     final level = levelById(selected!)!;
     final locked = level.isFinal && !finalOpen;
+    final showAncestor =
+        (MapProgress.ancestorOpenFor(progress, level.id) || devUnlocked) && !locked && level.available; // DEV-UNLOCK
+    final VoidCallback? onCredits = level.isFinal && creditsOpen ? () => context.push('/credits?back=/levels') : null;
     final maxHeight = screenHeight * MapTuning.cardMaxPercent / 100;
     return TweenAnimationBuilder<double>(
       key: ValueKey('card_$selected'),
@@ -366,14 +389,27 @@ class _MapArea extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: maxHeight),
               child: SingleChildScrollView(
-                child: OpponentCard(
-                  level: level,
-                  unit: u,
-                  stars: progress[level.id] ?? 0,
-                  finalLockedText: locked ? AppText.needStars(MapConfig.finalStarsRequired, total) : null,
-                  onStart: () => onStart(level),
-                  onClose: onClose,
-                ),
+                child: showAncestor
+                    ? AncestorSlideCard(
+                        level: level,
+                        unit: u,
+                        stars: progress[level.id] ?? 0,
+                        finalLockedText: null,
+                        bestLevel: ancestorLevels[level.id] ?? 1,
+                        onStart: () => onStart(level),
+                        onStartAncestor: () => onStartAncestor(level),
+                        onCredits: onCredits,
+                        onClose: onClose,
+                      )
+                    : OpponentCard(
+                        level: level,
+                        unit: u,
+                        stars: progress[level.id] ?? 0,
+                        finalLockedText: locked ? AppText.needStars(MapConfig.finalStarsRequired, total) : null,
+                        onStart: () => onStart(level),
+                        onCredits: onCredits,
+                        onClose: onClose,
+                      ),
               ),
             ),
           ),

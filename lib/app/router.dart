@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/dev_flags.dart'; // DEV-UNLOCK
 import '../levels/level_registry.dart';
+import '../screens/ancestor_screen.dart';
 import '../screens/credits_screen.dart';
 import '../screens/gameplay_screen.dart';
 import '../screens/main_menu_screen.dart';
@@ -23,6 +24,10 @@ final appRouter = GoRouter(
       builder: (context, state) => CreditsScreen(backRoute: state.uri.queryParameters['back'] ?? '/'),
     ),
     GoRoute(path: '/levels', builder: (context, state) => const MapScreen()),
+    GoRoute(
+      path: '/ancestor/:levelId',
+      builder: (context, state) => AncestorScreen(trackId: state.pathParameters['levelId']!),
+    ),
     GoRoute(
       path: '/play/:levelId',
       builder: (context, state) {

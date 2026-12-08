@@ -33,27 +33,41 @@ void main() {
     expect(MapProgress.totalStars({'fight': 9, 'genius': -4}), 3);
   });
 
-  test('lawan terakhir terbuka tepat di 20 bintang', () {
+  test('lawan terakhir terbuka tepat di 27 bintang (semua minigame 3 bintang)', () {
     expect(MapProgress.finalUnlocked(_progressWith(19)), isFalse);
-    expect(MapProgress.finalUnlocked(_progressWith(20)), isTrue);
-    expect(MapProgress.finalUnlocked(_progressWith(21)), isTrue);
+    expect(MapProgress.finalUnlocked(_progressWith(26)), isFalse);
     expect(MapProgress.finalUnlocked(_progressWith(27)), isTrue);
     expect(MapProgress.finalUnlocked(const {}), isFalse);
   });
 
   test('starsNeeded tidak pernah negatif', () {
-    expect(MapProgress.starsNeeded(const {}), 20);
-    expect(MapProgress.starsNeeded(_progressWith(19)), 1);
-    expect(MapProgress.starsNeeded(_progressWith(20)), 0);
+    expect(MapProgress.starsNeeded(const {}), 27);
+    expect(MapProgress.starsNeeded(_progressWith(26)), 1);
+    expect(MapProgress.starsNeeded(_progressWith(27)), 0);
     expect(MapProgress.starsNeeded(_progressWith(27)), 0);
   });
 
-  test('contoh ambang: 7 lawan 3 bintang membuka, rata-rata 2 bintang (18) belum', () {
-    final seven = {for (var i = 0; i < 7; i++) _regular[i]: 3};
-    final avgTwo = {for (final id in _regular) id: 2};
-    expect(MapProgress.finalUnlocked(seven), isTrue);
-    expect(MapProgress.totalStars(avgTwo), 18);
-    expect(MapProgress.finalUnlocked(avgTwo), isFalse);
+  test('contoh ambang: delapan lawan 3 bintang belum membuka, sembilan membuka', () {
+    final eight = {for (var i = 0; i < 8; i++) _regular[i]: 3};
+    final nine = {for (final id in _regular) id: 3};
+    expect(MapProgress.totalStars(eight), 24);
+    expect(MapProgress.finalUnlocked(eight), isFalse);
+    expect(MapProgress.finalUnlocked(nine), isTrue);
+  });
+
+  test('mode Ancestor terbuka hanya saat bonus Remix 3 bintang', () {
+    expect(MapProgress.ancestorUnlocked(const {}), isFalse);
+    expect(MapProgress.ancestorUnlocked({MapConfig.finalId: 2}), isFalse);
+    expect(MapProgress.ancestorUnlocked({MapConfig.finalId: 3}), isTrue);
+  });
+
+  test('Ancestor per peta butuh Remix 3 bintang dan peta itu sendiri 3 bintang', () {
+    expect(MapProgress.ancestorOpenFor({MapConfig.finalId: 3, 'fight': 1}, 'fight'), isFalse);
+    expect(MapProgress.ancestorOpenFor({MapConfig.finalId: 3, 'fight': 3}, 'fight'), isTrue);
+    expect(MapProgress.ancestorOpenFor({MapConfig.finalId: 2, 'fight': 3}, 'fight'), isFalse);
+    expect(MapProgress.ancestorOpenFor({MapConfig.finalId: 3}, MapConfig.finalId), isTrue);
+    expect(MapProgress.creditsUnlocked({MapConfig.finalId: 3}), isTrue);
+    expect(MapProgress.creditsUnlocked({MapConfig.finalId: 2}), isFalse);
   });
 
   group('Bintang bonus Grandmaster', () {
@@ -68,7 +82,7 @@ void main() {
       final progress = {..._progressWith(10), MapConfig.finalId: 3};
       expect(MapProgress.totalStars(progress), 10);
       expect(MapProgress.finalUnlocked(progress), isFalse);
-      expect(MapProgress.starsNeeded(progress), 10);
+      expect(MapProgress.starsNeeded(progress), 17); // 27 - 10
     });
 
     test('displayTotal menambahkan bonus dan bisa melebihi maksimum (30/27)', () {

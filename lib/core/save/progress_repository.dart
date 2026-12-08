@@ -37,6 +37,32 @@ class ProgressNotifier extends Notifier<Map<String, int>> {
   bool isUnlocked(LevelDefinition level) => level.available;
 }
 
+/// Level Ancestor (mode tanpa batas) per jalur: id lawan (atau 'final' untuk jalur Remix) -> level yang sedang
+/// dimainkan, minimal 1. Naik tiap level lulus; gagal tidak menurunkannya. Angka ini sekaligus "level tertinggi".
+final ancestorLevelProvider =
+    NotifierProvider<AncestorLevelNotifier, Map<String, int>>(AncestorLevelNotifier.new);
+
+class AncestorLevelNotifier extends Notifier<Map<String, int>> {
+  static String _key(String trackId) => 'ancestor_$trackId';
+
+  @override
+  Map<String, int> build() {
+    final prefs = ref.read(sharedPrefsProvider);
+    return {
+      for (final level in levelRegistry) level.id: (prefs.getInt(_key(level.id)) ?? 1).clamp(1, 1 << 30).toInt(),
+    };
+  }
+
+  int levelOf(String trackId) => state[trackId] ?? 1;
+
+  /// Simpan hanya jika lebih tinggi dari yang tersimpan.
+  Future<void> submitLevel(String trackId, int level) async {
+    if (level <= levelOf(trackId)) return;
+    state = {...state, trackId: level};
+    await ref.read(sharedPrefsProvider).setInt(_key(trackId), level);
+  }
+}
+
 /// Id lawan yang terakhir dimainkan (null = belum pernah); dipakai untuk posisi gulir awal peta.
 final lastPlayedProvider = NotifierProvider<LastPlayedNotifier, String?>(LastPlayedNotifier.new);
 

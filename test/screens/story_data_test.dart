@@ -12,8 +12,8 @@ void main() {
     }
   });
 
-  test('akhir cerita punya 4 panel dengan caption ASCII dan gambar yang ada', () {
-    expect(endingPanels.length, 4);
+  test('akhir cerita punya 5 panel dengan caption ASCII dan gambar yang ada', () {
+    expect(endingPanels.length, 5);
     for (final p in endingPanels) {
       expect(p.caption.trim(), isNotEmpty);
       expect(p.caption.codeUnits.every((c) => c < 128), isTrue, reason: p.caption);

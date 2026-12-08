@@ -17,7 +17,7 @@ Daftar cek singkat di HP:
 - Peta: semua sembilan lawan bisa diketuk dan kartunya terbuka (nama, bintang, kesulitan, ucapan, cara main, Mulai); ketuk area gelap, Tutup, atau tombol Kembali menutup kartu dulu.
 - Peta: bintang tiap node dan total di bilah atas cocok dengan hasil bermain; node tanpa bintang berdenyut beberapa kali lalu diam.
 - Peta: membuka peta kembali ke lawan yang terakhir dimainkan; gulir mulus tanpa teks terpotong di layar kecil.
-- Node Grandmaster: terkunci di bawah 20 bintang (kartu menampilkan kekurangan bintang); di 20 bintang kartunya punya tombol Mulai.
+- Node Grandmaster: terkunci di bawah 27 bintang (kartu menampilkan kekurangan bintang); di 27 bintang (semua minigame 3 bintang) kartunya punya tombol Mulai. Akhir cerita kini lima panel.
 - Remix: sembilan minigame muncul sekali tiap putaran dalam urutan acak; tiap remix singkat; gagal tetap lanjut; jeda antar-remix menampilkan hasil; hasil akhir menampilkan bintang bonus (1-3 lulus = 1, 4-6 = 2, 7-9 = 3).
 - Remix: layar fight berpindah ke landscape lalu kembali ke potret pada remix berikutnya; tombol Kembali dan Jeda berfungsi di tiap remix; Ulangi memulai putaran baru.
 - Bintang bonus ikut total di bilah atas; angka berwarna neon bila melebihi maksimum (mis. 30/27).
@@ -75,6 +75,8 @@ Jika sempat muncul rilis setengah jadi di halaman Releases, hapus dulu di sana.
 - Jangan commit file keystore atau `key.properties` ke repositori.
 - Akhir cerita: setelah Remix 3 bintang, tombol Akhir cerita tampil di layar hasil; empat panel muncul satu per satu, Lanjut membuka Kredit, Kembali di Kredit menuju peta.
 - Remix: semua lawan (boss tiap level, sprite Rock di Fight) tampil sebagai Grandmaster bertopeng; cek tiap ekspresi boss muncul sebagai Grandmaster dan HUD Fight bertuliskan MASTER.
+- Ancestor: DEV lalu END membuka slide Ancestor di kartu (atau 3 bintang Remix dan 3 bintang peta itu sendiri). Kartu Grandmaster punya tombol Kredit setelah Remix 3 bintang. Mulai: level naik tanpa batas; gagal mengulang level yang sama; setelah dua gagal muncul Lewati level (iklan); level tertinggi tersimpan setelah keluar dan masuk lagi.
+- Iklan tiruan: interstitial muncul di layar hasil setelah 3 menit bermain di mode Ancestor, tombol Lewati muncul beberapa detik; banner tampil di peta.
 - Audio: setelah Remix selesai, main Rhea dan level lain beberapa kali; tidak boleh crash.
 - Kredit: hanya terbuka lewat akhir cerita (tidak ada di menu utama); bergulir otomatis, Kembali menuju peta.
 - Remix Runner: rintangan rapat (hanya 1-2 celah per baris) tetapi selalu ada jalur yang bisa dilewati; Remix Gambler memunculkan Lempar Koin.

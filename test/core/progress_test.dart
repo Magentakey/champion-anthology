@@ -113,4 +113,20 @@ void main() {
       expect(prefs.getInt('save_version'), 3);
     });
   });
+
+  test('level Ancestor: mulai di 1, hanya naik, dan tersimpan per jalur', () async {
+    final (container, prefs) = await makeContainer({'ancestor_fight': 4});
+    final notifier = container.read(ancestorLevelProvider.notifier);
+
+    expect(notifier.levelOf('fight'), 4);
+    expect(notifier.levelOf('genius'), 1);
+    expect(notifier.levelOf('final'), 1);
+
+    await notifier.submitLevel('fight', 3); // lebih rendah: diabaikan
+    expect(notifier.levelOf('fight'), 4);
+    await notifier.submitLevel('fight', 333);
+    expect(notifier.levelOf('fight'), 333);
+    expect(prefs.getInt('ancestor_fight'), 333);
+    expect(prefs.getInt('ancestor_genius'), isNull);
+  });
 }

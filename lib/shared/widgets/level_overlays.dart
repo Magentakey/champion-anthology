@@ -336,3 +336,88 @@ class RemixResultOverlay extends StatelessWidget {
     );
   }
 }
+
+/// Layar hasil satu level mode Ancestor. Lulus: ringkas dan otomatis lanjut. Gagal: Coba lagi, Lewati level lewat
+/// iklan berhadiah (hanya bila [onSkipAd] diberikan), dan Keluar.
+class AncestorEndOverlay extends StatelessWidget {
+  const AncestorEndOverlay({
+    super.key,
+    required this.level,
+    required this.passed,
+    required this.onRetry,
+    required this.onExit,
+    this.onSkipAd,
+  });
+
+  final int level;
+  final bool passed;
+  final VoidCallback onRetry;
+  final VoidCallback onExit;
+
+  /// Bila tidak null, tombol "Lewati (iklan)" tampil (setelah beberapa kali gagal di level yang sama).
+  final VoidCallback? onSkipAd;
+
+  @override
+  Widget build(BuildContext context) {
+    final u = PixelUi.overlayUnit(context);
+    return _Scrim(
+      unit: u,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            AppText.ancestorLevel(level),
+            key: const ValueKey('ancestor_end_level'),
+            textAlign: TextAlign.center,
+            style: PixelUi.text(u, color: PixelUi.lavender),
+          ),
+          SizedBox(height: 6 * u),
+          // Satu baris di tengah: bila lebih lebar dari panel, teks mengecil (bukan pecah ke dua baris rata kiri).
+          SizedBox(
+            width: 140 * u,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                passed ? AppText.ancestorPass : AppText.ancestorFail,
+                key: const ValueKey('ancestor_end_result'),
+                maxLines: 1,
+                softWrap: false,
+                textAlign: TextAlign.center,
+                style: PixelUi.text(
+                  u,
+                  scale: 3,
+                  color: passed ? PixelUi.gold : PixelUi.cream,
+                  outline: passed ? PixelUi.goldOutline : PixelUi.outline,
+                  shadow: PixelUi.dark,
+                ),
+              ),
+            ),
+          ),
+          if (!passed) ...[
+            SizedBox(height: 10 * u),
+            PixelButton(
+              key: const ValueKey('ancestor_retry'),
+              label: AppText.ancestorRetry,
+              onPressed: onRetry,
+              wide: true,
+              unit: u,
+            ),
+            if (onSkipAd != null) ...[
+              SizedBox(height: 6 * u),
+              PixelButton(
+                key: const ValueKey('ancestor_skip_ad'),
+                label: AppText.ancestorSkipAd,
+                onPressed: onSkipAd!,
+                wide: true,
+                secondary: true,
+                unit: u,
+              ),
+            ],
+            SizedBox(height: 6 * u),
+            PixelButton(label: AppText.exit, onPressed: onExit, wide: true, secondary: true, unit: u),
+          ],
+        ],
+      ),
+    );
+  }
+}

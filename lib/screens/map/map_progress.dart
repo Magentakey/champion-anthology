@@ -33,6 +33,16 @@ class MapProgress {
   /// Angka di bilah atas peta: bintang reguler ditambah bonus. Bisa melebihi [maxStars] (mis. 30/27).
   static int displayTotal(Map<String, int> progress) => totalStars(progress) + bonusStars(progress);
 
+  /// Mode Ancestor terbuka setelah Remix Grandmaster mencapai 3 bintang (bonus maksimum).
+  static bool ancestorUnlocked(Map<String, int> progress) => bonusStars(progress) >= StarCalculator.totalSteps;
+
+  /// Ancestor di peta [id] terbuka bila Remix Grandmaster 3 bintang DAN peta itu sendiri 3 bintang.
+  static bool ancestorOpenFor(Map<String, int> progress, String id) =>
+      ancestorUnlocked(progress) && (progress[id] ?? 0) >= StarCalculator.totalSteps;
+
+  /// Tombol Kredit di kartu Grandmaster terbuka setelah Grandmaster 3 bintang.
+  static bool creditsUnlocked(Map<String, int> progress) => ancestorUnlocked(progress);
+
   static bool finalUnlocked(Map<String, int> progress) =>
       totalStars(progress) >= MapConfig.finalStarsRequired;
 

@@ -32,7 +32,7 @@ class MapNode extends StatefulWidget {
   final String semanticsLabel;
   final VoidCallback onTap;
 
-  /// Menggantikan baris bintang (node terakhir: "9/20").
+  /// Menggantikan baris bintang (node terakhir: "9/27").
   final String? progressText;
 
   @override

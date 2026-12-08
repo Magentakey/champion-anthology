@@ -9,7 +9,7 @@ void main() {
   group('Konstanta', () {
     test('sesuai rancangan', () {
       expect(MapConfig.finalId, 'final');
-      expect(MapConfig.finalStarsRequired, 20);
+      expect(MapConfig.finalStarsRequired, 27);
       expect(MapConfig.contentWidth, 240);
       expect(MapConfig.contentHeight, 1080);
       expect(MapConfig.barHeight, 34);
