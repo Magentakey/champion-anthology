@@ -2,6 +2,26 @@
 
 Format versi mengikuti `pubspec.yaml` (`nama+nomorBuild`). Tag rilis: `v<nama>`.
 
+## [1.15.0] - 2026-12-08
+
+### Ditambahkan
+- **Mode Ancestor (tanpa batas)**, terbuka setelah Remix 3 bintang. Tiap minigame dan Remix punya jalur sendiri (`AncestorScreen`, rute `/ancestor/:levelId`): level naik terus tanpa batas, tiap level satu step acak antara 2 dan 3 (step 1 tidak dipakai; jalur Remix memakai tuning Remix dan satu minigame acak per level). Tanpa nyawa: gagal mengulang level yang sama, dan level tertinggi disimpan per jalur (`ancestorLevelProvider`, kunci `ancestor_<id>`).
+- **Ancestor:** satu desain berjubah hitam menutupi seluruh tubuh (empat ekspresi boss, lembar sprite Fight, potret HUD) di `assets/images/ancestor/`, dibuat `tools/art/pixel_ancestor.py`. Penukaran gambar lawan kini umum (`AssetLoader.skinFolder`): Ancestor mengalahkan Remix.
+- **Slide di kartu lawan:** setelah Remix 3 bintang, kartu tiap lawan punya dua slide (Ancestor di depan, juara asli di belakang) yang digeser dengan tombol, titik, atau usapan (`AncestorSlideCard`). Kartu Grandmaster punya slide Ancestor Remix.
+- **Iklan tiruan** (`lib/core/ads/ad_service.dart`, antarmuka `AdService` agar mudah diganti SDK sungguhan): interstitial tiap 3 menit waktu bermain, tampil hanya di jeda hasil level dan bisa dilewati setelah beberapa detik; iklan berhadiah untuk melewati level setelah gagal dua kali di level yang sama (ditonton habis = level lulus, dilewati = tanpa hadiah); banner di peta.
+
+### Diubah
+- Ancestor terbuka per peta: butuh Remix 3 bintang dan peta itu sendiri 3 bintang (`MapProgress.ancestorOpenFor`).
+- Kartu Grandmaster punya tombol **Kredit** setelah Remix 3 bintang, jadi Kredit bisa dilihat tanpa mengulang.
+- Label tombol yang panjang mengecil agar muat (`PixelButton` memakai `FittedBox`); label iklan dipendekkan: "Lewati (iklan)" dan "Lewati (batal)".
+- Pop up penghitung dipisah menjadi `CounterPopup` (dipakai Remix dan Ancestor).
+
+## [1.14.0] - 2026-12-08
+
+### Diubah
+- **Grandmaster terbuka di 27 bintang** (`MapConfig.finalStarsRequired`, sebelumnya 20): semua minigame harus 3 bintang. Kartu terkunci, penghitung "n/27", dan tes ikut disesuaikan.
+- **Akhir cerita jadi lima panel:** panel kelima (`ending_5.png`, dibuat `tools/art/pixel_ending.py`, fungsi `ancestor`) menampilkan barisan Ancestor berjubah hitam yang tak berujung. Ini pengantar mode Ancestor (tanpa batas) yang menyusul.
+
 ## [1.13.2] - 2026-12-08
 
 ### Diubah
