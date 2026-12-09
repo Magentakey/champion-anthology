@@ -157,6 +157,106 @@ FIGHT_POSES = {
 }
 
 
+# ---------------- bingkai antara (v1.17.0) ----------------
+# Pose antara dibuat dari pose kunci yang sudah ada (campuran sendi) supaya gerakan serangan tidak patah:
+#   pre = baru mulai bersiap (diam -> aba-aba), mid = tangan atau kaki sedang melaju ke sasaran,
+#   follow = sesaat sesudah mengenai (tindak lanjut), rec = pemulihan menuju diam.
+# Pose baru DITAMBAHKAN di akhir supaya nomor bingkai pose lama tidak berubah.
+def _seg(pa_from, pa_to, pb_from, pb_to, t, origin):
+    """Ujung ruas yang berayun dari [origin] dengan sudut dan panjang yang dicampur (panjang tulang terjaga)."""
+    ax, ay = pa_to[0] - pa_from[0], pa_to[1] - pa_from[1]
+    bx, by = pb_to[0] - pb_from[0], pb_to[1] - pb_from[1]
+    la, lb = math.hypot(ax, ay), math.hypot(bx, by)
+    ta, tb = math.atan2(ay, ax), math.atan2(by, bx)
+    d = (tb - ta + math.pi) % (2 * math.pi) - math.pi      # busur terpendek
+    ang, ln = ta + d * t, la + (lb - la) * t
+    return (origin[0] + math.cos(ang) * ln, origin[1] + math.sin(ang) * ln)
+
+
+def blend(a, b, t, **shift):
+    """Campuran pose [a] dan [b] pada t (0..1). Sendi diayun dengan sudut dicampur (bukan titik), jadi panjang
+    lengan dan kaki tetap wajar. [shift] menggeser sendi sesudahnya: head, neck, hip, hand_f, hand_b, ..."""
+    A, B = FIGHT_POSES[a], FIGHT_POSES[b]
+
+    def m(p, q):
+        return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+
+    def sh(name, pt):
+        dx, dy = shift.get(name, (0, 0))
+        return (pt[0] + dx, pt[1] + dy)
+
+    head, hip, neck = m(A['head'], B['head']), m(A['hip'], B['hip']), m(A['neck'], B['neck'])
+    sA, sB = shoulder(A), shoulder(B)
+    shl = (neck[0] + (hip[0] - neck[0]) * 0.18, neck[1] + (hip[1] - neck[1]) * 0.18)
+    out = {}
+    for side in ('f', 'b'):
+        ea = _seg(sA, A['arm_' + side][0], sB, B['arm_' + side][0], t, shl)
+        ha = _seg(A['arm_' + side][0], A['arm_' + side][1], B['arm_' + side][0], B['arm_' + side][1], t, ea)
+        kn = _seg(A['hip'], A['leg_' + side][0], B['hip'], B['leg_' + side][0], t, hip)
+        an = _seg(A['leg_' + side][0], A['leg_' + side][1], B['leg_' + side][0], B['leg_' + side][1], t, kn)
+        to = _seg(A['leg_' + side][1], A['leg_' + side][2], B['leg_' + side][1], B['leg_' + side][2], t, an)
+        out['arm_' + side] = (sh('elbow_' + side, ea), sh('hand_' + side, ha))
+        out['leg_' + side] = (sh('knee_' + side, kn), sh('ankle_' + side, an), sh('toe_' + side, to))
+    src = B if t >= 0.5 else A
+    return dict(head=sh('head', head), hip=sh('hip', hip), neck=sh('neck', neck), over=src['over'],
+                fist_f=src['fist_f'], fist_b=src['fist_b'], **out)
+
+
+def add_inbetweens():
+    P = FIGHT_POSES
+    new = {}
+
+    def add(name, a, b, t, **shift):
+        new[name] = blend(a, b, t, **shift)
+        P[name] = new[name]          # blend() berikutnya boleh memakai pose yang baru dibuat
+
+    # jab
+    add('punch_pre', 'idle_a', 'punch_wind', 0.5)
+    add('punch_mid', 'punch_wind', 'punch_hit', 0.55)
+    add('punch_follow', 'punch_hit', 'idle_a', 0.15, hand_f=(20, 12), head=(8, 0), neck=(8, 0))
+    add('punch_rec', 'punch_hit', 'idle_a', 0.6)
+    # silang
+    add('cross_pre', 'idle_a', 'cross_wind', 0.5)
+    add('cross_mid', 'cross_wind', 'cross_hit', 0.55)
+    add('cross_follow', 'cross_hit', 'idle_a', 0.15, hand_b=(20, 12), head=(8, 0), neck=(8, 0))
+    add('cross_rec', 'cross_hit', 'idle_a', 0.6)
+    # tendangan: menarik kaki ke posisi siap dulu, baru menurunkan
+    add('kick_pre', 'idle_a', 'kick_wind', 0.5)
+    add('kick_mid', 'kick_wind', 'kick_hit', 0.55)
+    add('kick_follow', 'kick_hit', 'idle_a', 0.12)
+    add('kick_rec1', 'kick_hit', 'kick_wind', 0.6)
+    add('kick_rec2', 'kick_wind', 'idle_a', 0.65)
+    # tendangan tinggi (kedua)
+    add('kick_high_mid', 'kick_wind', 'kick_high_hit', 0.55)
+    add('kick_high_follow', 'kick_high_hit', 'idle_a', 0.12)
+    add('kick_high_rec1', 'kick_high_hit', 'kick_wind', 0.6)
+    # uppercut
+    add('uppercut_pre', 'idle_a', 'uppercut_wind', 0.5)
+    add('uppercut_mid', 'uppercut_wind', 'uppercut_hit', 0.55)
+    add('uppercut_rec', 'uppercut_air', 'idle_a', 0.5)
+    # tendangan putar Rock
+    add('roundhouse_mid', 'roundhouse_wind', 'roundhouse_hit', 0.55)
+    add('roundhouse_follow', 'roundhouse_hit', 'idle_a', 0.12)
+    add('roundhouse_rec1', 'roundhouse_hit', 'roundhouse_wind', 0.6)
+    add('roundhouse_rec2', 'roundhouse_wind', 'idle_a', 0.5)
+    # pukulan terjang Rock
+    add('dash_mid', 'dash_wind', 'dash_hit', 0.55)
+    add('dash_follow', 'dash_hit', 'idle_a', 0.15, hand_f=(20, 12))
+    add('dash_rec', 'dash_hit', 'idle_a', 0.6)
+    # lempar pisau
+    add('throw_pre', 'idle_a', 'throw_wind', 0.5)
+    add('throw_mid', 'throw_wind', 'throw_hit', 0.55)
+    add('throw_follow', 'throw_hit', 'idle_a', 0.15)
+    add('throw_rec', 'throw_hit', 'idle_a', 0.6)
+    # pukulan berat Rock
+    add('heavy_mid', 'heavy_wind', 'heavy_hit', 0.5)
+    add('heavy_follow', 'heavy_hit', 'idle_a', 0.12)
+    add('heavy_rec1', 'heavy_hit', 'idle_a', 0.45)
+    add('heavy_rec2', 'heavy_hit', 'idle_a', 0.8)
+    return list(new)
+
+
+
 # ---------------- konversi ----------------
 def shoulder(p):
     nx, ny = p['neck']
@@ -181,6 +281,9 @@ def check_limbs():
                 if not 140 <= d <= 260:
                     bad.append(f'{name}.leg_{side} {label}: {d:.0f}')
     return bad
+
+
+INBETWEEN_POSES = add_inbetweens()
 
 
 # ---------------- keluaran Dart ----------------

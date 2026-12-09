@@ -38,6 +38,8 @@ SPRITE_FACE = {       # pose -> keadaan wajah
     'roundhouseWind': 'attack', 'roundhouseHit': 'attack', 'dashWind': 'attack', 'dashHit': 'attack',
     'idleC': 'idle', 'walkD': 'idle', 'kickHighHit': 'attack',
 }
+for _n in ['punchPre', 'punchMid', 'punchFollow', 'punchRec', 'crossPre', 'crossMid', 'crossFollow', 'crossRec', 'kickPre', 'kickMid', 'kickFollow', 'kickRec1', 'kickRec2', 'kickHighMid', 'kickHighFollow', 'kickHighRec1', 'uppercutPre', 'uppercutMid', 'uppercutRec', 'roundhouseMid', 'roundhouseFollow', 'roundhouseRec1', 'roundhouseRec2', 'dashMid', 'dashFollow', 'dashRec', 'throwPre', 'throwMid', 'throwFollow', 'throwRec', 'heavyMid', 'heavyFollow', 'heavyRec1', 'heavyRec2']:      # bingkai antara v1.17.0: semuanya wajah menyerang
+    SPRITE_FACE[_n] = 'attack'
 
 
 def load_poses():
@@ -214,10 +216,15 @@ def canvas_image(c):
     return im
 
 
+COLUMNS = 16          # kolom grid lembar sprite (sama dengan PoseFrames.columns di Dart)
+
+
 def sheet(order, poses, ch):
-    sh = Image.new('RGBA', (FRAME * len(order), FRAME), (0, 0, 0, 0))
+    """Lembar sprite berupa grid COLUMNS kolom; bingkai ke-i di kolom i % COLUMNS, baris i // COLUMNS."""
+    rows = (len(order) + COLUMNS - 1) // COLUMNS
+    sh = Image.new('RGBA', (FRAME * COLUMNS, FRAME * rows), (0, 0, 0, 0))
     for i, n in enumerate(order):
-        sh.paste(canvas_image(render_pose(n, poses[n], ch)), (i * FRAME, 0))
+        sh.paste(canvas_image(render_pose(n, poses[n], ch)), ((i % COLUMNS) * FRAME, (i // COLUMNS) * FRAME))
     return sh
 
 

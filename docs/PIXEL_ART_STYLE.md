@@ -212,7 +212,7 @@ python tools/audio/generate_memory_audio.py    # Level 8: 9 nada pad dan 4 efek 
 python tools/art/pixel_runner.py      # Level 9: panggung, ubin, pelari, rintangan, finis, ikon nyawa -> assets/images/runner/
 python tools/art/pixel_map.py         # Peta: latar (3 irisan), bingkai node, potret 32x32 dari sprite boss, dekorasi 48x48, kastil 64x64 -> assets/images/map/
 python tools/audio/generate_runner_audio.py    # Level 9: musik latar dan 8 efek suara (butuh numpy)
-python tools/art/fight_poses.py       # data pose -> lib/levels/fight/pose_library.dart (lalu jalankan pixel_fighters.py)
+python tools/art/fight_poses.py       # data pose -> lib/levels/fight/pose_library.dart. Urutan regenerasi: fight_poses.py -> pixel_fighters.py -> pixel_remix.py -> pixel_ancestor.py (Master dan Ancestor memakai lembar yang sama). Pose baru juga harus ditambahkan ke PoseFrames.poses (urutan sama)
 python tools/art/pixel_preview.py     # pratinjau pemain 32/48 px (eksperimen awal)
 ```
 
@@ -288,7 +288,7 @@ Logika tidak berubah: kamus pose (`pose_library.dart`, dihasilkan `fight_poses.p
 
 | Hal | Aturan |
 |---|---|
-| Lembar sprite | `assets/images/fight/player_sheet.png` dan `rock_sheet.png`: 21 bingkai 96×96 berjajar mendatar, urutan = urutan pose di `pose_library.dart` |
+| Lembar sprite | `assets/images/fight/player_sheet.png` dan `rock_sheet.png`: 67 bingkai 96×96 disusun grid 16 kolom (1536×480; bingkai ke-i di kolom `i % 16`, baris `i ~/ 16`), urutan = urutan pose di `pose_library.dart`. 34 bingkai terakhir adalah bingkai antara (v1.17.0) |
 | Titik tanah bingkai | (40, 68) piksel, tepat di bawah pinggul; pose menghadap kanan, game membalik saat menghadap kiri |
 | Skala | 1 piksel sprite = 18 satuan ruang pose; Rock digambar 1,12× lebih besar |
 | Pemetaan sendi stickman ke chibi | kaki dipendekkan ×0,60, badan ×0,50, lengan ×1,0, kepala besar 10,5 piksel di atas leher (nilai `LEG`, `TORSO`, `ARM`, `HEAD_RISE` di `pixel_fighters.py`) |

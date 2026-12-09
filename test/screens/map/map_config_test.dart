@@ -92,7 +92,7 @@ void main() {
 
     test('nama pendek tiap lawan sesuai rancangan dan muat di pil (maks 8 huruf)', () {
       final names = {
-        'fight': 'Rock',
+        'fight': 'Tika',
         'genius': 'Bob',
         'maze': 'Asep',
         'cooking': 'Chef',

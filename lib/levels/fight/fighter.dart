@@ -34,6 +34,9 @@ class Fighter extends Component {
     ..isAntiAlias = false
     ..color = const Color(0x40000000);
   static final Paint _glowPaint = Paint()..isAntiAlias = false;
+  static final Paint _ghostPaint = Paint()
+    ..isAntiAlias = false
+    ..filterQuality = FilterQuality.none;
 
   @override
   void update(double dt) {
@@ -83,12 +86,16 @@ class Fighter extends Component {
     canvas.scale(spriteScale);
     const size = PoseFrames.frameSize;
     const u = PoseFrames.unitsPerPixel;
-    canvas.drawImageRect(
-      sheet,
-      Rect.fromLTWH(body.frameIndex * size, 0, size, size),
-      Rect.fromLTWH(-PoseFrames.originX * u, -PoseFrames.originY * u, size * u, size * u),
-      _spritePaint,
-    );
+    final dest = Rect.fromLTWH(-PoseFrames.originX * u, -PoseFrames.originY * u, size * u, size * u);
+
+    // bayangan sisa: bingkai sebelumnya yang memudar singkat di belakang ayunan
+    final ghost = body.ghostFrameIndex;
+    if (ghost != null) {
+      _ghostPaint.color = Color.fromARGB((body.ghostAlpha * 255).round().clamp(0, 255), 255, 255, 255);
+      canvas.drawImageRect(sheet, PoseFrames.sourceRect(ghost), dest.shift(Offset(body.ghostDx, 0)), _ghostPaint);
+    }
+
+    canvas.drawImageRect(sheet, PoseFrames.sourceRect(body.frameIndex), dest.shift(Offset(body.frameDx, 0)), _spritePaint);
     canvas.restore();
   }
 }

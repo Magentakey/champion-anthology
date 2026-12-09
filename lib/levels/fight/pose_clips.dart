@@ -28,6 +28,21 @@ class PoseKey {
   final Ease ease;
 }
 
+/// Satu bingkai TAMPILAN pada jalur gambar klip: mulai tampil di [atMs] (ms sejak klip mulai) sampai bingkai
+/// berikutnya. Jalur ini hanya mengatur gambar sprite, bukan fisika: kotak serang, jendela hantam, dan lama
+/// serangan tetap dari [PoseClip.keys], jadi keseimbangan pertarungan tidak berubah.
+///
+/// [dx] = dorongan badan ke depan (satuan ruang gambar; arah mengikuti hadap) hanya pada gambar, memberi kesan
+/// berat badan berpindah. [trail] = bingkai ini meninggalkan bayangan sisa tipis dari bingkai sebelumnya.
+class VisualKey {
+  const VisualKey(this.pose, this.atMs, {this.dx = 0, this.trail = false});
+
+  final Pose pose;
+  final int atMs;
+  final double dx;
+  final bool trail;
+}
+
 class PoseClip {
   const PoseClip(
     this.name,
@@ -35,10 +50,28 @@ class PoseClip {
     this.loop = false,
     this.face = FaceState.idle,
     this.holdLast = false,
+    this.frames = const [],
   });
 
   final String name;
   final List<PoseKey> keys;
+
+  /// Jalur bingkai tampilan (urut menurut atMs, dimulai di 0). Kosong = tampilan memakai [keys] saja.
+  final List<VisualKey> frames;
+
+  /// Bingkai tampilan yang aktif pada [tMs]; null bila klip tidak punya jalur bingkai.
+  VisualKey? frameAt(int tMs) {
+    if (frames.isEmpty) return null;
+    var current = frames.first;
+    for (final f in frames) {
+      if (f.atMs <= tMs) {
+        current = f;
+      } else {
+        break;
+      }
+    }
+    return current;
+  }
 
   /// Klip berulang: dimulai di kunci pertama; setelah kunci terakhir kembali ke kunci pertama
   /// selama keys.first.ms.
@@ -96,6 +129,8 @@ class PoseClip {
   /// pose kunci asal sampai kemajuan (sudah diberi kurva percepatan) mencapai separuh, lalu pose tujuan.
   /// Waktu fase serangan tidak berubah; hanya gambar yang melompat antar pose kunci.
   Pose sampleStepped(int tMs) {
+    final visual = frameAt(tMs);
+    if (visual != null) return visual.pose;
     if (keys.length == 1) return keys.first.pose;
     if (loop) {
       final cycle = durationMs;
@@ -160,6 +195,15 @@ abstract final class Clips {
       PoseKey(Poses.idleA, 150),
     ],
     face: FaceState.attack,
+    frames: [
+      VisualKey(Poses.punchPre, 0, dx: -20),
+      VisualKey(Poses.punchWind, 30, dx: -30),
+      VisualKey(Poses.punchMid, 85, dx: 10, trail: true),
+      VisualKey(Poses.punchHit, 120, dx: 50, trail: true),
+      VisualKey(Poses.punchFollow, 205, dx: 40),
+      VisualKey(Poses.punchRec, 250, dx: 15),
+      VisualKey(Poses.idleA, 305),
+    ],
   );
 
   static const cross = PoseClip(
@@ -172,6 +216,15 @@ abstract final class Clips {
       PoseKey(Poses.idleA, 160),
     ],
     face: FaceState.attack,
+    frames: [
+      VisualKey(Poses.crossPre, 0, dx: -20),
+      VisualKey(Poses.crossWind, 30, dx: -30),
+      VisualKey(Poses.crossMid, 85, dx: 10, trail: true),
+      VisualKey(Poses.crossHit, 120, dx: 50, trail: true),
+      VisualKey(Poses.crossFollow, 205, dx: 40),
+      VisualKey(Poses.crossRec, 255, dx: 15),
+      VisualKey(Poses.idleA, 315),
+    ],
   );
 
   /// Tendangan: persiapan 130, aktif 90, pemulihan 260.
@@ -185,6 +238,16 @@ abstract final class Clips {
       PoseKey(Poses.idleA, 260),
     ],
     face: FaceState.attack,
+    frames: [
+      VisualKey(Poses.kickPre, 0, dx: -20),
+      VisualKey(Poses.kickWind, 55, dx: -30),
+      VisualKey(Poses.kickMid, 150, dx: 10, trail: true),
+      VisualKey(Poses.kickHit, 185, dx: 55, trail: true),
+      VisualKey(Poses.kickFollow, 295, dx: 40),
+      VisualKey(Poses.kickRec1, 355, dx: 20),
+      VisualKey(Poses.kickRec2, 450, dx: 8),
+      VisualKey(Poses.idleA, 520),
+    ],
   );
 
   static const throwKnife = PoseClip(
@@ -197,6 +260,15 @@ abstract final class Clips {
       PoseKey(Poses.idleA, 180),
     ],
     face: FaceState.attack,
+    frames: [
+      VisualKey(Poses.throwPre, 0, dx: -15),
+      VisualKey(Poses.throwWind, 40, dx: -25),
+      VisualKey(Poses.throwMid, 130, dx: 10, trail: true),
+      VisualKey(Poses.throwHit, 170, dx: 40, trail: true),
+      VisualKey(Poses.throwFollow, 245, dx: 30),
+      VisualKey(Poses.throwRec, 300, dx: 12),
+      VisualKey(Poses.idleA, 380),
+    ],
   );
 
   static const block = PoseClip(
@@ -229,6 +301,15 @@ abstract final class Clips {
       PoseKey(Poses.idleA, 150),
     ],
     face: FaceState.attack,
+    frames: [
+      VisualKey(Poses.uppercutPre, 0, dx: -20),
+      VisualKey(Poses.uppercutWind, 30, dx: -30),
+      VisualKey(Poses.uppercutMid, 85, dx: 10, trail: true),
+      VisualKey(Poses.uppercutHit, 120, dx: 45, trail: true),
+      VisualKey(Poses.uppercutAir, 170, dx: 35),
+      VisualKey(Poses.uppercutRec, 250, dx: 12),
+      VisualKey(Poses.idleA, 305),
+    ],
   );
 
   /// Tendangan tinggi: tendangan kedua pada combo tendang + tendang. Waktu SAMA dengan [kick].
@@ -242,6 +323,16 @@ abstract final class Clips {
       PoseKey(Poses.idleA, 260),
     ],
     face: FaceState.attack,
+    frames: [
+      VisualKey(Poses.kickPre, 0, dx: -20),
+      VisualKey(Poses.kickWind, 55, dx: -30),
+      VisualKey(Poses.kickHighMid, 150, dx: 10, trail: true),
+      VisualKey(Poses.kickHighHit, 185, dx: 55, trail: true),
+      VisualKey(Poses.kickHighFollow, 295, dx: 40),
+      VisualKey(Poses.kickHighRec1, 355, dx: 20),
+      VisualKey(Poses.kickRec2, 450, dx: 8),
+      VisualKey(Poses.idleA, 520),
+    ],
   );
 
   /// Aba-aba Tendangan Putar Rock (ditahan sampai aba-aba selesai).
@@ -263,6 +354,15 @@ abstract final class Clips {
       PoseKey(Poses.idleA, 260),
     ],
     face: FaceState.attack,
+    frames: [
+      VisualKey(Poses.roundhouseWind, 0, dx: -20),
+      VisualKey(Poses.roundhouseMid, 150, dx: 10, trail: true),
+      VisualKey(Poses.roundhouseHit, 185, dx: 55, trail: true),
+      VisualKey(Poses.roundhouseFollow, 295, dx: 40),
+      VisualKey(Poses.roundhouseRec1, 355, dx: 20),
+      VisualKey(Poses.roundhouseRec2, 450, dx: 8),
+      VisualKey(Poses.idleA, 520),
+    ],
   );
 
   /// Aba-aba pukulan terjang Rock (membungkuk ke depan).
@@ -284,6 +384,14 @@ abstract final class Clips {
       PoseKey(Poses.idleA, 150),
     ],
     face: FaceState.attack,
+    frames: [
+      VisualKey(Poses.dashWind, 0, dx: -20),
+      VisualKey(Poses.dashMid, 85, dx: 10, trail: true),
+      VisualKey(Poses.dashHit, 120, dx: 50, trail: true),
+      VisualKey(Poses.dashFollow, 205, dx: 40),
+      VisualKey(Poses.dashRec, 250, dx: 15),
+      VisualKey(Poses.idleA, 305),
+    ],
   );
 
   /// Reaksi terkena pukulan ringan: kepala tersentak sebentar.
@@ -369,6 +477,15 @@ abstract final class Clips {
       PoseKey(Poses.idleA, 280),
     ],
     face: FaceState.attack,
+    frames: [
+      VisualKey(Poses.heavyWind, 0, dx: -20),
+      VisualKey(Poses.heavyMid, 35, dx: 15, trail: true),
+      VisualKey(Poses.heavyHit, 65, dx: 60, trail: true),
+      VisualKey(Poses.heavyFollow, 215, dx: 45),
+      VisualKey(Poses.heavyRec1, 300, dx: 25),
+      VisualKey(Poses.heavyRec2, 390, dx: 10),
+      VisualKey(Poses.idleA, 450),
+    ],
   );
 
   /// Daftar bernama untuk panel uji dan pencarian klip.

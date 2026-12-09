@@ -2,7 +2,7 @@ import 'package:champion_anthology/app/app.dart';
 import 'package:champion_anthology/app/router.dart';
 import 'package:champion_anthology/app/strings.dart';
 import 'package:champion_anthology/core/save/progress_repository.dart';
-import 'package:champion_anthology/levels/fight/fight_dialog.dart';
+import 'package:champion_anthology/levels/reflex/reflex_dialog.dart';
 import 'package:champion_anthology/screens/map/map_config.dart';
 import 'package:champion_anthology/shared/widgets/pixel_ui.dart';
 import 'package:flutter/material.dart';
@@ -90,13 +90,13 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('node_fight')));
     await tester.pumpAndSettle();
-    expect(find.text('Rock the Fighter'), findsOneWidget);
-    expect(find.text(FightDialog.tip), findsOneWidget);
+    expect(find.text('Tika the Tapper'), findsOneWidget);
+    expect(find.text(ReflexDialog.tip), findsOneWidget);
     expect(find.text(AppText.start), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('card_close'))); // tutup kartu
     await tester.pumpAndSettle();
-    expect(find.text('Rock the Fighter'), findsNothing);
+    expect(find.text('Tika the Tapper'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('node_genius')));
     await tester.pumpAndSettle();

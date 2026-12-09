@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('bossTitle membuang nama pribadi dan menyisakan gelar', () {
-    expect(levelById('fight')!.bossTitle, 'Fighter');
+    expect(levelById('fight')!.bossTitle, 'Tapper');
     expect(levelById('genius')!.bossTitle, 'Genius');
     expect(levelById('maze')!.bossTitle, 'Mazelogist');
     expect(levelById('cooking')!.bossTitle, 'Cooking Champion');

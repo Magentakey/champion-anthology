@@ -166,7 +166,7 @@ void main() {
       await _pumpMap(tester);
       expect(find.byKey(const ValueKey('card_name')), findsNothing);
       await _openCard(tester, 'fight');
-      expect(_text(tester, 'card_name'), 'Rock the Fighter');
+      expect(_text(tester, 'card_name'), 'Tika the Tapper');
       expect(find.byKey(const ValueKey('card_start')), findsOneWidget);
 
       await tester.tapAt(const Offset(180, 120)); // area gelap di atas kartu

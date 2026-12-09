@@ -117,7 +117,7 @@ void main() {
         expect(Clips.all.containsKey(name), isTrue, reason: name);
         expect(Clips.all[name]!.name, name);
       }
-      expect(PoseFrames.poses.length, 33);
+      expect(PoseFrames.poses.length, 67);
     });
 
     test('idle 1400 ms (tiga bingkai) dan jalan 360 ms (lima bingkai)', () {

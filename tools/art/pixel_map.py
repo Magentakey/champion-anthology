@@ -60,7 +60,7 @@ BLACK = C(40, 36, 52)
 IDS = ['fight', 'genius', 'maze', 'cooking', 'archery', 'gambler', 'rhythm', 'memory', 'runner']
 
 PORTRAIT_BG = {
-    'fight': C(216, 100, 70),
+    'fight': C(236, 190, 50),
     'genius': C(70, 140, 220),
     'maze': C(40, 160, 120),
     'cooking': C(200, 140, 40),
@@ -163,8 +163,13 @@ def frame(locked=False):
 
 
 # ---------------- potret ----------------
+# Slot peta yang gambar bosnya ada di folder lain (id 'fight' dipertahankan; bosnya kini Tika di folder 'reflex').
+SPRITE_FOLDER = {'fight': 'reflex'}
+
+
 def native_sprite(boss_id):
-    a = np.array(Image.open(ROOT / f'assets/images/{boss_id}/boss_idle.png').convert('RGBA'))
+    folder = SPRITE_FOLDER.get(boss_id, boss_id)
+    a = np.array(Image.open(ROOT / f'assets/images/{folder}/boss_idle.png').convert('RGBA'))
     return a[8::8, 4::8]
 
 
@@ -224,20 +229,23 @@ def final_portrait():
 
 # ---------------- dekorasi ----------------
 def decor_fight():
+    """Mesin arkade Tapper (Level 1): badan biru, layar dengan target, tombol merah besar."""
     sc = ps.Scene(48, 48)
-    ground(sc, 24, 43, 20, 4)
-    sc.rect(8, 26, 40, 43, WOOD)
-    sc.rect(8, 26, 40, 28, WOOD_L)
-    sc.rect(8, 40, 40, 43, WOOD_D)
-    sc.poly([(3, 27), (45, 27), (38, 14), (10, 14)], RED)
-    sc.rect(10, 14, 38, 16, C(240, 100, 96))
-    sc.rect(4, 25, 44, 28, RED_D)
-    sc.rect(20, 31, 28, 43, C(60, 40, 30))
-    for x in (11, 31):
-        sc.rect(x, 31, x + 6, 37, CREAM)
-        sc.rect(x + 2, 31, x + 3, 37, WOOD_D)
-    sc.rect(23, 5, 25, 14, WOOD_D)
-    sc.poly([(25, 5), (34, 8), (25, 11)], GOLD)
+    ground(sc, 24, 43, 17, 4)
+    sc.rect(14, 8, 34, 43, BLUE)
+    sc.rect(14, 8, 17, 43, C(80, 140, 230))
+    sc.rect(31, 8, 34, 43, BLUE_D)
+    sc.rect(12, 6, 36, 10, GOLD)               # papan judul
+    sc.rect(12, 6, 36, 7, C(255, 230, 120))
+    sc.rect(18, 13, 30, 26, BLACK)             # layar
+    sc.rect(19, 14, 29, 25, C(30, 60, 90))
+    sc.ell(24, 19, 4, 4, RED)                  # target di layar
+    sc.ell(24, 19, 2, 2, CREAM)
+    sc.set(24, 19, RED)
+    sc.rect(14, 28, 34, 33, BLUE_D)            # panel kontrol
+    sc.ell(24, 31, 3, 2, RED)                  # tombol besar
+    sc.rect(22, 30, 23, 30, C(255, 150, 150))
+    sc.rect(18, 36, 30, 43, C(40, 70, 130))
     return outlined(sc)
 
 

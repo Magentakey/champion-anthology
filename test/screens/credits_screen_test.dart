@@ -90,6 +90,30 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
     });
 
+    testWidgets('gulir otomatis menyala lagi setelah pengguna menggulir sendiri', (tester) async {
+      await _pumpRouter(
+        tester,
+        home: CreditsScreen(backRoute: '/menu', scrollSeconds: 20, sections: [
+          CreditSection('ATAS', [for (var i = 0; i < 60; i++) 'baris $i']),
+        ]),
+      );
+      ScrollController ctrl() => tester.widget<SingleChildScrollView>(find.byKey(const ValueKey('credits_scroll'))).controller!;
+      await tester.pump(const Duration(seconds: 1));
+      final auto = ctrl().offset;
+      expect(auto, greaterThan(0));
+
+      await tester.drag(find.byKey(const ValueKey('credits_scroll')), const Offset(0, -200));
+      await tester.pump(const Duration(milliseconds: 600)); // fling selesai
+      final afterDrag = ctrl().offset;
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(ctrl().offset, afterDrag, reason: 'selama jeda tidak bergulir sendiri');
+
+      await tester.pump(const Duration(seconds: 2)); // lewat jeda: pewaktu menyalakan animasi gulir
+      await tester.pump(const Duration(milliseconds: 100)); // frame pertama animasi hanya menetapkan waktu mulai
+      await tester.pump(const Duration(seconds: 1));
+      expect(ctrl().offset, greaterThan(afterDrag));
+    });
+
     testWidgets('tombol Kembali menuju rute asal', (tester) async {
       await _pumpRouter(
         tester,

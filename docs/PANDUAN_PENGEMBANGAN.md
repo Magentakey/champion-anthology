@@ -125,7 +125,11 @@ Ukuran gambar boss sebaiknya persegi (512×512). Semua gambar bisa dibuat ulang 
 3. `flutter build apk --release`.
 4. Commit, lalu buat Release di GitHub dan lampirkan APK (lihat bagian rilis di README atau catatan tim).
 
-## 5. Level Fight (Level 1): pose, animasi, dan orientasi
+## 4b. Level 1 saat ini: Tap Refleks (Tika the Tapper), Fight disimpan
+
+Slot Level 1 (id `fight`, tetap agar bintang dan jalur peta aman) kini berisi Tap Refleks di `lib/levels/reflex/`: `reflex_round.dart` (aturan murni, mudah dites), `reflex_config.dart` (angka tiap step, tuning Remix, kisi 3x4), `reflex_dialog.dart` (kalimat Tika), `reflex_game.dart` (waktu, boss, suara, pergantian step), `reflex_hud.dart` (kisi target Flutter). Boss: `assets/images/reflex/` (`python tools/art/pixel_bosses.py --only=reflex`; jangan jalankan tanpa `--only` karena menimpa polesan tangan boss lain). Potret node dan dekorasi peta: `tools/art/pixel_map.py` (`SPRITE_FOLDER`, `decor_fight`). Saklar `kFightEnabled` di `lib/core/level/level_flags.dart` mengembalikan Fight (Rock the Fighter) ke slot ini; saat `false`, kode Fight tetap ada tetapi tidak muncul di peta.
+
+## 5. Level Fight (disimpan; aktif lewat `kFightEnabled`): pose, animasi, dan orientasi
 
 - **Landscape**: level mengunci orientasi lewat `LevelGame.orientations` (dipulihkan ke potret saat keluar). Tombol jeda bisa dipindah lewat `pauseButtonAlignment`, dan layar hasil menyebut "Fase" lewat `stepLabel`. Level lain tidak perlu mengubah apa pun (nilai bawaan = potret).
 - **Pose** ditulis di `tools/art/fight_poses.py` (satu sumber untuk gambar dan game). Setelah mengubah pose, jalankan `python tools/art/fight_poses.py` (tambah `--sheet` untuk lembar pratinjau di `/tmp/fight_poses.png`). Skrip menulis ulang `lib/levels/fight/pose_library.dart`; **jangan edit file itu manual**.

@@ -212,13 +212,12 @@ class _TopBar extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        PixelTextButton(
+                        PixelSettingsButton(
                           key: const ValueKey('map_settings'),
-                          label: AppText.settings,
                           unit: u,
                           onPressed: () => showSettingsDialog(context),
                         ),
-                        SizedBox(width: 2 * u),
+                        SizedBox(width: 4 * u),
                         PixelStar(filled: true, size: 9 * u),
                         SizedBox(width: 3 * u),
                         Text(

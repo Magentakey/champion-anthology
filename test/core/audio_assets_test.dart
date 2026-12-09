@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:champion_anthology/core/audio/audio_service.dart';
+import 'package:champion_anthology/core/level/level_flags.dart';
 import 'package:champion_anthology/levels/rhythm/rhythm_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,7 +56,7 @@ void main() {
       expect(String.fromCharCodes(file.readAsBytesSync().sublist(0, 4)), 'OggS', reason: name);
       expect(File('assets/audio/${name.replaceAll('.ogg', '.wav')}').existsSync(), isFalse, reason: 'WAV tersisa: $name');
     }
-    expect(AudioService.levelsWithOwnMusic, {'fight', 'rhythm', 'runner'});
+    expect(AudioService.levelsWithOwnMusic, {if (kFightEnabled) 'fight', 'rhythm', 'runner'});
   });
 
   test('tiga lagu Level 7 ada di assets/audio dan berukuran wajar', () {

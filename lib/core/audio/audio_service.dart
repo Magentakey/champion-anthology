@@ -4,6 +4,8 @@ import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../level/level_flags.dart';
+
 /// Daftar SFX. File ada di assets/audio/ (ganti dengan menimpa file bernama sama).
 enum Sfx {
   correct('correct.wav'),
@@ -103,7 +105,7 @@ class AudioService {
   static const ancestorBgm = 'ancestor_bgm.ogg';
 
   /// Level yang punya musik latar sendiri; mode Ancestor tidak menimpanya dengan musik Ancestor.
-  static const levelsWithOwnMusic = {'fight', 'rhythm', 'runner'};
+  static const levelsWithOwnMusic = {if (kFightEnabled) 'fight', 'rhythm', 'runner'};
 
   final ValueNotifier<bool> muted = ValueNotifier(false);
 

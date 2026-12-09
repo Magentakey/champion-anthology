@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -5,7 +7,8 @@ import '../app/strings.dart';
 import '../shared/widgets/pixel_ui.dart';
 import 'credits_data.dart';
 
-/// Layar kredit: daftar bergulir otomatis dari bawah ke atas. Ketuk atau gulir manual untuk mempercepat.
+/// Layar kredit: daftar bergulir otomatis dari bawah ke atas. Pengguna boleh menggulir sendiri; setelah berhenti
+/// menyentuh, gulir otomatis menyala lagi dari posisi itu. Setelah sampai paling bawah, kredit mengulang dari atas.
 /// Tombol Kembali menuju [backRoute] (menu utama atau peta, tergantung asal pembukaan).
 class CreditsScreen extends StatefulWidget {
   const CreditsScreen({super.key, this.backRoute = '/', this.sections = credits, this.scrollSeconds = 28});
@@ -22,6 +25,10 @@ class CreditsScreen extends StatefulWidget {
 
 class _CreditsScreenState extends State<CreditsScreen> {
   final ScrollController _controller = ScrollController();
+  Timer? _resumeTimer;
+
+  /// Jeda sebelum gulir otomatis menyala lagi (setelah pengguna selesai menggulir atau kredit sampai bawah).
+  static const Duration resumeDelay = Duration(milliseconds: 1500);
 
   @override
   void initState() {
@@ -29,15 +36,39 @@ class _CreditsScreenState extends State<CreditsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _autoScroll());
   }
 
+  /// Gulir otomatis dari posisi sekarang ke bawah dengan kecepatan tetap (total [CreditsScreen.scrollSeconds]).
+  /// Bila sudah di paling bawah, mulai lagi dari atas.
   void _autoScroll() {
     if (!mounted || !_controller.hasClients) return;
     final max = _controller.position.maxScrollExtent;
     if (max <= 0) return;
-    _controller.animateTo(max, duration: Duration(seconds: widget.scrollSeconds), curve: Curves.linear);
+    if (_controller.offset >= max - 1) _controller.jumpTo(0);
+    final remaining = max - _controller.offset;
+    final ms = (widget.scrollSeconds * 1000 * remaining / max).round().clamp(1, 1 << 30);
+    _controller.animateTo(max, duration: Duration(milliseconds: ms), curve: Curves.linear).then((_) {
+      if (mounted) _scheduleResume();
+    });
+  }
+
+  void _scheduleResume() {
+    _resumeTimer?.cancel();
+    _resumeTimer = Timer(resumeDelay, _autoScroll);
+  }
+
+  /// Pengguna mulai menggulir: hentikan gulir otomatis; saat gulir berhenti (setelah jari lepas, dengan atau tanpa
+  /// luncuran), nyalakan lagi.
+  bool _onScroll(ScrollNotification n) {
+    if (n is ScrollStartNotification && n.dragDetails != null) {
+      _resumeTimer?.cancel(); // seretan pengguna otomatis menggantikan animasi gulir yang sedang jalan
+    } else if (n is ScrollEndNotification && n.depth == 0) {
+      _scheduleResume();
+    }
+    return false;
   }
 
   @override
   void dispose() {
+    _resumeTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -56,7 +87,9 @@ class _CreditsScreenState extends State<CreditsScreen> {
             return Column(
               children: [
                 Expanded(
-                  child: SingleChildScrollView(
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: _onScroll,
+                    child: SingleChildScrollView(
                     key: const ValueKey('credits_scroll'),
                     controller: _controller,
                     child: Center(
@@ -95,6 +128,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
                         ),
                       ),
                     ),
+                  ),
                   ),
                 ),
                 Padding(

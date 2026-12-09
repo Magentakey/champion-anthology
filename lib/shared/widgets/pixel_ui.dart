@@ -297,3 +297,75 @@ class PixelPauseButton extends StatelessWidget {
     );
   }
 }
+
+
+/// Tombol ikon roda gigi (pengaturan) bergaya piksel: kotak gelap berbingkai emas agar terlihat jelas di atas
+/// latar apa pun. Dipakai di peta menggantikan tombol teks.
+class PixelSettingsButton extends StatelessWidget {
+  const PixelSettingsButton({super.key, required this.onPressed, required this.unit});
+
+  final VoidCallback onPressed;
+  final double unit;
+
+  /// Roda gigi 11x11 ('#' = terisi, '.' = lubang tengah/kosong).
+  static const List<String> _gear = [
+    '....###....',
+    '.#..###..#.',
+    '.#########.',
+    '..##...##..',
+    '###.....###',
+    '###.....###',
+    '###.....###',
+    '..##...##..',
+    '.#########.',
+    '.#..###..#.',
+    '....###....',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final size = 14 * unit;
+    return Semantics(
+      button: true,
+      label: 'Pengaturan',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: const Color(0xFF1A142C),
+            border: Border.all(color: const Color(0xFFFFD640), width: unit),
+          ),
+          child: CustomPaint(painter: _GearPainter(_gear)),
+        ),
+      ),
+    );
+  }
+}
+
+class _GearPainter extends CustomPainter {
+  _GearPainter(this.rows);
+
+  final List<String> rows;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cell = size.shortestSide * 0.72 / rows.length;
+    final dx = (size.width - cell * rows.first.length) / 2;
+    final dy = (size.height - cell * rows.length) / 2;
+    final paint = Paint()
+      ..color = const Color(0xFFFFF4D6)
+      ..isAntiAlias = false;
+    for (var y = 0; y < rows.length; y++) {
+      for (var x = 0; x < rows[y].length; x++) {
+        if (rows[y][x] == '#') canvas.drawRect(Rect.fromLTWH(dx + x * cell, dy + y * cell, cell + 0.5, cell + 0.5), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GearPainter old) => false;
+}

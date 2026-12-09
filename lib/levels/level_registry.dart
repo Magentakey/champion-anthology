@@ -3,6 +3,7 @@ import 'archery/archery_dialog.dart';
 import 'archery/archery_game.dart';
 import 'cooking/cooking_dialog.dart';
 import 'cooking/cooking_game.dart';
+import '../core/level/level_flags.dart';
 import 'fight/fight_dialog.dart';
 import 'fight/fight_game.dart';
 import 'gambler/gambler_dialog.dart';
@@ -12,25 +13,44 @@ import 'maze/maze_dialog.dart';
 import 'maze/maze_game.dart';
 import 'memory/memory_dialog.dart';
 import 'memory/memory_game.dart';
+import 'reflex/reflex_dialog.dart';
+import 'reflex/reflex_game.dart';
 import 'rhythm/rhythm_dialog.dart';
 import 'rhythm/rhythm_game.dart';
 import 'runner/runner_dialog.dart';
 import 'runner/runner_game.dart';
 
 /// Menambah level baru = tambah satu entry di sini + satu folder di lib/levels/.
+///
+/// Slot Level 1 punya id 'fight' (tetap, agar bintang tersimpan dan jalur peta tidak berubah). Isinya Tap Refleks
+/// (Tika the Tapper); Fight (Rock the Fighter) disimpan dan bisa dikembalikan lewat [kFightEnabled].
 const levelRegistry = <LevelDefinition>[
-  LevelDefinition(
-    id: 'fight',
-    number: 1,
-    bossName: 'Rock the Fighter',
-    introDialog: FightDialog.intro,
-    tip: FightDialog.tip,
-    bossImage: 'assets/images/fight/boss_idle.png',
-    createGame: createFightGame,
-    mapName: 'Rock',
-    blurb: 'Pertarungan satu lawan satu',
-    difficulty: LevelDifficulty.easy,
-  ),
+  if (kFightEnabled)
+    LevelDefinition(
+      id: 'fight',
+      number: 1,
+      bossName: 'Rock the Fighter',
+      introDialog: FightDialog.intro,
+      tip: FightDialog.tip,
+      bossImage: 'assets/images/fight/boss_idle.png',
+      createGame: createFightGame,
+      mapName: 'Rock',
+      blurb: 'Pertarungan satu lawan satu',
+      difficulty: LevelDifficulty.easy,
+    )
+  else
+    LevelDefinition(
+      id: 'fight',
+      number: 1,
+      bossName: 'Tika the Tapper',
+      introDialog: ReflexDialog.intro,
+      tip: ReflexDialog.tip,
+      bossImage: 'assets/images/reflex/boss_idle.png',
+      createGame: createReflexGame,
+      mapName: 'Tika',
+      blurb: 'Ketuk target sebelum hilang',
+      difficulty: LevelDifficulty.easy,
+    ),
   LevelDefinition(
     id: 'genius',
     number: 2,

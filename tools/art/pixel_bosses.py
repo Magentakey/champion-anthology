@@ -1,7 +1,8 @@
 """Gambar boss bergaya piksel: Bob, Asep, Chef, Bima, Lexi, Rhea, Mira, Dash (4 ekspresi, 512x512, latar transparan).
 
-    python tools/art/pixel_bosses.py
-Menimpa assets/images/{genius,maze,cooking,archery,gambler,rhythm,memory,runner}/boss_{idle,shock,laugh,defeat}.png.
+    python tools/art/pixel_bosses.py --only=reflex     # satu boss saja (disarankan; boss lain sudah dipoles tangan)
+    python tools/art/pixel_bosses.py                   # semua boss (MENIMPA polesan tangan boss lama)
+Menimpa assets/images/{genius,maze,cooking,archery,gambler,rhythm,memory,runner,reflex}/boss_{idle,shock,laugh,defeat}.png.
 Sprite 48 px diperbesar 8x (kelipatan bulat) dan berdiri di dasar kanvas, titik tumpu di tengah.
 """
 import sys
@@ -26,6 +27,7 @@ BOSSES = {
     'rhythm': k.RHEA,
     'memory': k.MIRA,
     'runner': k.DASH,
+    'reflex': k.TIKA,       # Tika the Tapper (pengganti Rock di slot Level 1, v1.18.0)
 }
 
 
@@ -130,8 +132,12 @@ def board_big(sc, cx, cy, scale):
 
 
 def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+    args = [a for a in sys.argv[1:] if not a.startswith('--only=')]
+    only = [a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--only=')]
+    out = Path(args[0]) if args else None
     for name, spec in BOSSES.items():
+        if only and name not in only:
+            continue    # gambar boss lain sudah dipoles tangan; regenerasi semua akan menimpanya
         for state in STATES:
             sc = render(name, spec, state)
             path = (out or ROOT / 'assets/images' / name)

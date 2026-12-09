@@ -83,6 +83,18 @@ class FighterBody {
   Pose _pose = Poses.idleA;
   Pose _framePose = Poses.idleA;
 
+  /// Dorongan badan visual (satuan ruang gambar, ke arah hadap) dari bingkai tampilan yang aktif.
+  double _frameDx = 0;
+
+  /// Bayangan sisa: bingkai sebelumnya yang memudar singkat saat serangan melaju atau mengenai.
+  Pose? _ghostPose;
+  double _ghostDx = 0;
+  double _ghostMs = ghostLifeMs;
+
+  /// Lama bayangan sisa terlihat (ms) dan transparansi awalnya.
+  static const double ghostLifeMs = 90;
+  static const double ghostAlphaStart = 0.4;
+
   // ---------------- keadaan ----------------
   bool get canAct =>
       state == BodyState.idle || state == BodyState.walk || state == BodyState.block;
@@ -111,6 +123,16 @@ class FighterBody {
   Pose get framePose => _framePose;
   int get frameIndex => PoseFrames.indexOf(_framePose);
   PoseClip get clip => _clip;
+
+  /// Dorongan badan visual untuk gambar sprite (tidak memengaruhi posisi atau tabrakan).
+  double get frameDx => _frameDx;
+
+  /// Nomor bingkai bayangan sisa, atau null bila tidak ada yang perlu digambar.
+  int? get ghostFrameIndex => _ghostPose != null && _ghostMs < ghostLifeMs ? PoseFrames.indexOf(_ghostPose!) : null;
+  double get ghostDx => _ghostDx;
+
+  /// Transparansi bayangan sisa 0..[ghostAlphaStart], memudar linear.
+  double get ghostAlpha => ghostFrameIndex == null ? 0 : ghostAlphaStart * (1 - _ghostMs / ghostLifeMs);
   FaceState get face => _clip.face;
 
   // ---------------- perintah ----------------
@@ -426,6 +448,7 @@ class FighterBody {
     _blendMs = 0;
     _clip = clip;
     _clipMs = 0;
+    _ghostMs = ghostLifeMs; // bayangan sisa milik klip lama dibuang
   }
 
   void _advanceAnimation(double dtMs) {
@@ -435,6 +458,17 @@ class FighterBody {
     _pose = _blendMs >= _blendInMs
         ? target
         : Pose.lerp(_blendFrom, target, applyEase(Ease.out, _blendMs / _blendInMs));
-    _framePose = _clip.sampleStepped(_clipMs.round());
+    final previous = _framePose;
+    final previousDx = _frameDx;
+    final t = _clipMs.round();
+    _framePose = _clip.sampleStepped(t);
+    final visual = _clip.frameAt(t);
+    _frameDx = visual?.dx ?? 0;
+    if (_ghostMs < ghostLifeMs) _ghostMs += dtMs;
+    if (visual != null && visual.trail && !identical(previous, _framePose)) {
+      _ghostPose = previous;
+      _ghostDx = previousDx;
+      _ghostMs = 0;
+    }
   }
 }
