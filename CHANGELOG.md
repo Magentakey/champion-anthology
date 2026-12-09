@@ -2,6 +2,27 @@
 
 Format versi mengikuti `pubspec.yaml` (`nama+nomorBuild`). Tag rilis: `v<nama>`.
 
+## [1.18.0] - 2026-12-09
+
+### Diubah
+- **Level 1 diganti Tap Refleks (Tika the Tapper):** target bulat muncul di kisi 3x4, ketuk sebelum hilang. Step 1: 10 target satu-satu; Step 2: 14 target, dua sekaligus; Step 3: 18 target, tiga sekaligus plus bom hitam bertanda X (jangan diketuk). Target lolos atau bom terketuk mengurangi nyawa (3 nyawa). Mendukung Remix (tempo Step 3, 8 target, 2 nyawa) dan Ancestor. Kode di `lib/levels/reflex/` (logika murni di `reflex_round.dart`, angka di `reflex_config.dart`).
+- **Fight disimpan:** seluruh kode, sprite, dan tesnya tetap ada, tetapi tidak muncul di peta. Kembalikan dengan `kFightEnabled = true` di `lib/core/level/level_flags.dart`. Id slot tetap `fight` agar bintang tersimpan dan jalur peta tidak berubah.
+- Boss, potret node, dan dekorasi peta Level 1 baru (mesin arkade). `tools/art/pixel_bosses.py` kini punya opsi `--only=<folder>` agar boss lain yang sudah dipoles tangan tidak tertimpa.
+
+## [1.17.0] - 2026-12-09
+
+### Ditambahkan
+- **Animasi Fight lebih mulus:** 34 bingkai antara baru (bersiap, melaju, tindak lanjut, pemulihan) untuk pukul, silang, tendang, tendang tinggi, tendangan putar, uppercut, dash, lempar, dan serangan tenaga. Dibangkitkan otomatis oleh `tools/art/fight_poses.py` dengan interpolasi sudut tulang (panjang anggota badan tetap), total 67 pose.
+- **Jalur bingkai tampilan** (`VisualKey`, `PoseClip.frames`): gambar sprite memakai bingkai tambahan dengan waktu sendiri, sedangkan kunci fisika (`PoseClip.keys`), kotak serang, dan lama serangan tidak diubah sehingga keseimbangan pertarungan sama seperti sebelumnya. Ayunan kini terasa lebih lambat dan berbobot di tahap bersiap dan pemulihan.
+- **Dorongan badan visual** (`dx`) dan **bayangan sisa** tipis saat serangan melaju dan mengenai.
+
+### Diperbaiki
+- **Kredit:** gulir otomatis kini menyala lagi setelah pengguna menggulir sendiri (jeda 1,5 detik, lanjut dari posisi itu) dan mengulang dari atas setelah sampai paling bawah.
+- **Tombol pengaturan di peta** menyatu dengan latar: diganti ikon roda gigi piksel berbingkai emas di kotak gelap (tanpa teks "Atur").
+
+### Diubah
+- Lembar sprite petarung (`player_sheet`, `rock_sheet`, `master_sheet`, `ancestor_sheet`) kini berupa grid 16 kolom (1536x480) menggantikan satu baris panjang 6432 px, agar aman di GPU HP kelas bawah (batas tekstur 4096 px). `PoseFrames.sourceRect` dipakai renderer.
+
 ## [1.16.0] - 2026-12-09
 
 ### Ditambahkan
