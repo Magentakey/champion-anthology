@@ -103,6 +103,7 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
   void _startRemix() {
     final level = _order[_index];
     RemixMode.active = true;
+    unawaited(ref.read(remixPlaysProvider.notifier).increment(level.id));
     final step = remixStepFor(level.id, StarCalculator.totalSteps);
     final session = LevelSession(startStep: step, finalStep: step)..addListener(_onSessionChanged);
     _session = session;

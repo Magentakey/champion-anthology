@@ -2,6 +2,11 @@
 
 Format versi mengikuti `pubspec.yaml` (`nama+nomorBuild`). Tag rilis: `v<nama>`.
 
+## [1.19.0] - 2026-12-09
+
+### Diubah
+- **Undian lawan Remix tanpa batas (jalur Ancestor Master) berbobot:** sebelumnya murni acak dengan pengembalian, sehingga satu lawan bisa berulang-ulang dan lawan lain tidak muncul lama. Sekarang tiap lawan punya hitungan "sudah dimainkan di Remix" yang tersimpan tersembunyi (`remix_plays_<id>`, `remixPlaysProvider`) dan bobot undian `1 / (1 + dimainkan)` (`RemixDraw`): yang jarang dimainkan lebih sering keluar, yang belum pernah paling sering. Lawan yang baru keluar tidak ikut diundi, jadi tidak pernah dua kali berturut-turut (aturan lama menggeser ke lawan berikutnya sehingga lawan itu berpeluang ganda). Remix biasa (sembilan lawan sekali tiap putaran) tetap, hanya ikut menambah hitungan.
+
 ## [1.18.0] - 2026-12-09
 
 ### Diubah

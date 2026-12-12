@@ -14,6 +14,7 @@ import '../core/level/ancestor_mode.dart';
 import '../core/level/level_definition.dart';
 import '../core/level/level_game.dart';
 import '../core/level/level_session.dart';
+import '../core/level/remix_draw.dart';
 import '../core/level/remix_mode.dart';
 import '../core/level/star_calculator.dart';
 import '../core/save/progress_repository.dart';
@@ -107,10 +108,10 @@ class _AncestorScreenState extends ConsumerState<AncestorScreen> {
   void _draw() {
     _step = AncestorScreen.steps[_rng.nextInt(AncestorScreen.steps.length)];
     if (_isRemixTrack) {
-      final pool = RemixScreen.participants();
-      var next = pool[_rng.nextInt(pool.length)];
-      if (pool.length > 1 && next.id == _active?.id) next = pool[(pool.indexOf(next) + 1) % pool.length];
+      // Undian berbobot: lawan yang jarang dimainkan di Remix lebih sering keluar; tidak pernah dua kali berturut-turut.
+      final next = RemixDraw.pick(RemixScreen.participants(), ref.read(remixPlaysProvider), _rng, avoidId: _active?.id);
       _active = next;
+      unawaited(ref.read(remixPlaysProvider.notifier).increment(next.id));
     } else {
       _active = levelById(widget.trackId);
     }

@@ -63,6 +63,30 @@ class AncestorLevelNotifier extends Notifier<Map<String, int>> {
   }
 }
 
+/// Berapa kali tiap lawan sudah dimainkan di Remix (id lawan -> hitungan). Data tersembunyi: tidak ditampilkan,
+/// dipakai undian Remix tanpa batas agar lawan yang jarang dimainkan lebih sering muncul (`RemixDraw`).
+final remixPlaysProvider =
+    NotifierProvider<RemixPlaysNotifier, Map<String, int>>(RemixPlaysNotifier.new);
+
+class RemixPlaysNotifier extends Notifier<Map<String, int>> {
+  static String _key(String levelId) => 'remix_plays_$levelId';
+
+  @override
+  Map<String, int> build() {
+    final prefs = ref.read(sharedPrefsProvider);
+    return {
+      for (final level in levelRegistry) level.id: (prefs.getInt(_key(level.id)) ?? 0).clamp(0, 1 << 30).toInt(),
+    };
+  }
+
+  /// Catat bahwa lawan [levelId] baru saja dimainkan di Remix.
+  Future<void> increment(String levelId) async {
+    final next = (state[levelId] ?? 0) + 1;
+    state = {...state, levelId: next};
+    await ref.read(sharedPrefsProvider).setInt(_key(levelId), next);
+  }
+}
+
 /// Id lawan yang terakhir dimainkan (null = belum pernah); dipakai untuk posisi gulir awal peta.
 final lastPlayedProvider = NotifierProvider<LastPlayedNotifier, String?>(LastPlayedNotifier.new);
 
