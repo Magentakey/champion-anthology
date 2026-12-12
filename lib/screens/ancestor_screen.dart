@@ -111,7 +111,10 @@ class _AncestorScreenState extends ConsumerState<AncestorScreen> {
       // Undian berbobot: lawan yang jarang dimainkan di Remix lebih sering keluar; tidak pernah dua kali berturut-turut.
       final next = RemixDraw.pick(RemixScreen.participants(), ref.read(remixPlaysProvider), _rng, avoidId: _active?.id);
       _active = next;
-      unawaited(ref.read(remixPlaysProvider.notifier).increment(next.id));
+      // Ditunda ke microtask: initState tidak boleh mengubah provider saat widget tree sedang dibangun.
+      final plays = ref.read(remixPlaysProvider.notifier);
+      final playedId = next.id;
+      unawaited(Future<void>.microtask(() => plays.increment(playedId)));
     } else {
       _active = levelById(widget.trackId);
     }

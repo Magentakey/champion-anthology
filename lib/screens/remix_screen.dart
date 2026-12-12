@@ -103,7 +103,10 @@ class _RemixScreenState extends ConsumerState<RemixScreen> {
   void _startRemix() {
     final level = _order[_index];
     RemixMode.active = true;
-    unawaited(ref.read(remixPlaysProvider.notifier).increment(level.id));
+    // Ditunda ke microtask: initState tidak boleh mengubah provider saat widget tree sedang dibangun.
+    final plays = ref.read(remixPlaysProvider.notifier);
+    final playedId = level.id;
+    unawaited(Future<void>.microtask(() => plays.increment(playedId)));
     final step = remixStepFor(level.id, StarCalculator.totalSteps);
     final session = LevelSession(startStep: step, finalStep: step)..addListener(_onSessionChanged);
     _session = session;
