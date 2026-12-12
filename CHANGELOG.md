@@ -2,6 +2,14 @@
 
 Format versi mengikuti `pubspec.yaml` (`nama+nomorBuild`). Tag rilis: `v<nama>`.
 
+## [1.20.0] - 2026-12-12
+
+### Ditambahkan
+- **Papan peringkat Ancestor:** di peta, setiap lawan yang Ancestor-nya sudah terbuka (termasuk Grandmaster untuk jalur Remix) punya panel peringkat di sisi seberang node yang menampilkan tiga teratas. Diketuk membuka popup daftar lengkap: 10 pemain per halaman mulai dari peringkat 1 dengan tombol < dan >, dan baris diri sendiri selalu tampil di bagian bawah (peringkat berapa pun; belum pernah main = Level 0 di peringkat terakhir). Skor = jumlah level Ancestor yang sudah dilewati. Datanya sementara pemain tiruan (500 per papan, deterministik per jalur) di `lib/core/leaderboard/leaderboard.dart`; tampilan di `lib/screens/map/leaderboard_panel.dart`, posisi panel di `MapLayout.panelRect`.
+
+### Diperbaiki
+- Tes layar Ancestor dan Remix gagal ("Tried to modify a provider while the widget tree was building"): penambahan hitungan `remix_plays_<id>` dari `initState` kini ditunda ke microtask.
+
 ## [1.19.0] - 2026-12-09
 
 ### Diubah

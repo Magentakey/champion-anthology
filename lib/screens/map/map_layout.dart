@@ -35,6 +35,21 @@ class MapLayout {
     return Rect.fromCenter(center: spec(id).decor, width: size, height: size);
   }
 
+  /// Kotak panel peringkat: di sisi seberang node (posisi dekorasi), sejajar vertikal dengan node. Node terakhir
+  /// (di tengah) memakai ruang di kanannya.
+  static Rect panelRect(String id) {
+    final c = center(id);
+    if (id == MapConfig.finalId) {
+      return Rect.fromLTWH(
+        MapConfig.contentWidth - 4 - MapConfig.finalPanelWidth,
+        c.dy - MapConfig.panelHeight / 2,
+        MapConfig.finalPanelWidth,
+        MapConfig.panelHeight,
+      );
+    }
+    return Rect.fromCenter(center: Offset(spec(id).decor.dx, c.dy), width: MapConfig.panelWidth, height: MapConfig.panelHeight);
+  }
+
   /// Pasangan titik jalur dari node ke node berikutnya menurut [MapConfig.order].
   static List<(Offset, Offset)> pathSegments() => [
         for (var i = 0; i + 1 < MapConfig.order.length; i++)

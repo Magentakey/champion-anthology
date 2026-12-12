@@ -139,4 +139,33 @@ void main() {
       }
     });
   });
+
+  group('Panel peringkat', () {
+    test('panel di dalam konten peta dan tidak menimpa blok node', () {
+      for (final id in MapConfig.order) {
+        final panel = MapLayout.panelRect(id);
+        expect(panel.left >= 0 && panel.right <= MapConfig.contentWidth, isTrue, reason: '$id $panel');
+        expect(panel.top >= 0 && panel.bottom <= MapConfig.contentHeight, isTrue, reason: '$id $panel');
+        expect(panel.overlaps(MapLayout.blockRect(id)), isFalse, reason: id);
+      }
+    });
+
+    test('panel lawan reguler di sisi seberang node, sejajar vertikal dengan node', () {
+      for (final id in regular) {
+        final panel = MapLayout.panelRect(id);
+        expect(panel.center.dy, MapLayout.center(id).dy, reason: id);
+        expect((panel.center.dx - MapLayout.center(id).dx).abs(), 96, reason: id);
+        expect(panel.width, MapConfig.panelWidth);
+      }
+    });
+
+    test('panel antar-node tidak saling menimpa', () {
+      final rects = [for (final id in MapConfig.order) MapLayout.panelRect(id)];
+      for (var i = 0; i < rects.length; i++) {
+        for (var j = i + 1; j < rects.length; j++) {
+          expect(rects[i].overlaps(rects[j]), isFalse, reason: '${MapConfig.order[i]} vs ${MapConfig.order[j]}');
+        }
+      }
+    });
+  });
 }

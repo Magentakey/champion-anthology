@@ -36,6 +36,11 @@ class MapConfig {
   static const double pillGap = 3;
   static const double pillWidth = 56;
 
+  // Panel peringkat di samping node (menggantikan dekorasi bila Ancestor terbuka).
+  static const double panelWidth = 108;
+  static const double panelHeight = 52;
+  static const double finalPanelWidth = 84;
+
   /// Jarak dasar antar node (hanya untuk dokumentasi dan tes; posisi sebenarnya ada di [nodes]).
   static const double nodeSpacingY = 104;
 

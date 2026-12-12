@@ -65,6 +65,13 @@ class AppText {
   static const ancestorSkipAd = 'Lewati (iklan)';
   static const ancestorSlideChampion = 'Juara';
   static const ancestorSlideAncestor = 'Ancestor';
+  // Papan peringkat
+  static const leaderboardTitle = 'PERINGKAT';
+  static const leaderboardYou = 'KAMU';
+  static const leaderboardColLevel = 'LEVEL';
+  static String leaderboardRank(int n) => '#$n';
+  static String leaderboardPage(int page, int total) => '$page/$total';
+  static String leaderboardSemantics(String name) => 'Peringkat Ancestor $name';
   static const slidePrev = '<';
   static const slideNext = '>';
 

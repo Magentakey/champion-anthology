@@ -8,6 +8,7 @@ import '../../app/strings.dart';
 import '../../core/ads/ad_service.dart';
 import '../../core/audio/audio_service.dart';
 import '../../core/dev_flags.dart'; // DEV-UNLOCK
+import '../../core/leaderboard/leaderboard.dart';
 import '../../core/level/level_definition.dart';
 import '../../core/save/progress_repository.dart';
 import '../../levels/level_registry.dart';
@@ -16,6 +17,7 @@ import '../../shared/widgets/menu_music.dart';
 import '../../shared/widgets/pixel_ui.dart';
 import '../../shared/widgets/settings_dialog.dart';
 import 'ancestor_card.dart';
+import 'leaderboard_panel.dart';
 import 'map_config.dart';
 import 'map_layout.dart';
 import 'map_node.dart';
@@ -315,6 +317,7 @@ class _MapArea extends StatelessWidget {
                     ),
                     for (final id in MapConfig.order) _decor(id, u),
                     for (final id in MapConfig.order) _node(id, u, finalOpen, total),
+                    for (final id in MapConfig.order) _panel(context, id, u, finalOpen),
                   ],
                 ),
               ),
@@ -355,6 +358,29 @@ class _MapArea extends StatelessWidget {
           fit: BoxFit.fill,
           filterQuality: FilterQuality.none,
         ),
+      ),
+    );
+  }
+
+  /// Panel peringkat Ancestor di samping node; hanya setelah Ancestor game itu terbuka.
+  Widget _panel(BuildContext context, String id, double u, bool finalOpen) {
+    final level = levelById(id)!;
+    final locked = level.isFinal && !finalOpen;
+    final open = (MapProgress.ancestorOpenFor(progress, id) || devUnlocked) && !locked && level.available; // DEV-UNLOCK
+    if (!open) return const SizedBox.shrink();
+    // Skor = level Ancestor yang sudah dilewati; tersimpan level yang sedang dimainkan (minimal 1), jadi dikurangi 1.
+    final board = Leaderboard.dummy(id, myScore: (ancestorLevels[id] ?? 1) - 1);
+    final r = MapLayout.panelRect(id);
+    return Positioned(
+      left: r.left * u,
+      top: r.top * u,
+      width: r.width * u,
+      height: r.height * u,
+      child: LeaderboardPanel(
+        trackId: id,
+        board: board,
+        unit: u,
+        onTap: () => showLeaderboardDialog(context, title: level.isFinal ? AppText.ancestorRemixName : level.shortName, board: board),
       ),
     );
   }
